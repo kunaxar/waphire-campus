@@ -244,12 +244,15 @@ const store = {
 let vis = store.get("vis", JSON.parse(JSON.stringify(DEFAULT_VIS)));
 let student = store.get("student", {changes:2, fresh:"2 days ago", strength:86, sources:SOURCES});
 let amb = store.get("amb", {uploads:3, target:5, intel:4, shares:5, students:276, name:true});
+let day1 = store.get("day1", false);
+function setDay1(v){ day1 = v; store.set("day1", v); render(); }
 
 const $ = (s,r=document)=>r.querySelector(s);
 const toast = (m)=>{ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("on"),1900); };
 
 /* ---------------- views ---------------- */
 function institute(){
+  const D = day1 ? {students:20, current:35, roles:46, companies:0} : {students:COLLEGE.students, current:COLLEGE.current, roles:COLLEGE.roles, companies:COLLEGE.companies};
   const visRows = Object.entries(vis).map(([k,v])=>`
     <div class="vis">
       <div><div class="nm">${v.nm}</div><div class="ds">${v.ds}</div></div>
@@ -279,6 +282,9 @@ function institute(){
         <div class="sub">${COLLEGE.city} · Placement season ${COLLEGE.season} · Institute view</div>
       </div>
       <div class="row">
+        <span class="tiny muted" style="margin-right:2px">View</span>
+        <button class="btn sm ${day1?'':'primary'}" onclick="setDay1(false)">Season ${COLLEGE.season}</button>
+        <button class="btn sm ${day1?'primary':''}" onclick="setDay1(true)">Day 1</button>
         <button class="btn sm" onclick="toast('Shareable link copied — companies see only what you allow')">Share with recruiters</button>
         <button class="btn sm" onclick="toast('Cohort exported as CSV')">Export cohort</button>
       </div>
@@ -294,17 +300,37 @@ function institute(){
             <span class="chip ok"><span class="dot"></span>Verified institute</span>
           </div>
           <div class="tiny muted" style="margin-top:3px">Gwalior · Est. 1998 · Autonomous · 5 branches · Placement cell</div>
-          <div style="margin-top:8px;font-size:13px;color:var(--body);max-width:660px">Placement season ${COLLEGE.season} is open. ${COLLEGE.students} students on WapHire, ${COLLEGE.roles} live roles, ${COLLEGE.companies} companies hiring this month.</div>
+          <div style="margin-top:8px;font-size:13px;color:var(--body);max-width:660px">${day1? `Placement season ${COLLEGE.season} is open. ${D.students} students have joined so far — the page fills as the batch signs up.` : `Placement season ${COLLEGE.season} is open. ${D.students} students on WapHire, ${D.roles} live roles, ${D.companies} companies hiring this month.`}</div>
         </div>
         <div style="padding-top:34px"><button class="btn sm" onclick="toast('Page link copied — waphire.com/i/northfield-it')">waphire.com/i/northfield-it</button></div>
       </div>
     </div>
 
+    ${day1? `<div class="card" id="inst-day1" style="margin-top:12px;border-color:#CFE2DC;background:#F5FAF8">
+      <div class="pad">
+        <div class="between" style="flex-wrap:wrap;gap:12px">
+          <div style="max-width:620px">
+            <div style="font-weight:700;font-size:14px">Day 1: 20 students, nothing to compare yet</div>
+            <div class="tiny muted" style="margin-top:4px">The page goes live the moment the college claims it. It fills as your students sign up — no spreadsheet, no upload.</div>
+          </div>
+          <div class="row">
+            <button class="btn sm primary" onclick="toast('Signup link copied — College / University already selected')">Copy signup link</button>
+            <button class="btn sm" onclick="toast('Invite sent to the 2027 batch')">Invite the batch</button>
+          </div>
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px">
+          <div><div class="tiny muted">What you see on day 1</div><div style="font-size:13px;margin-top:2px">20 profiles, 5 branches, top skills, live roles to send them</div></div>
+          <div><div class="tiny muted">What is missing</div><div style="font-size:13px;margin-top:2px">Offers, package bands, last season to compare against</div></div>
+          <div><div class="tiny muted">The one action</div><div style="font-size:13px;margin-top:2px">Share the signup link; the college source is already set</div></div>
+        </div>
+      </div>
+    </div>`:""}
+
     <div class="kpi" style="margin-top:18px">
-      <div class="k"><div class="n">${COLLEGE.students}</div><div class="l">Students on WapHire</div></div>
-      <div class="k"><div class="n">${COLLEGE.current}%</div><div class="l">Profiles current in 30 days</div></div>
-      <div class="k"><div class="n">${COLLEGE.roles}</div><div class="l">Live roles open to your students</div></div>
-      <div class="k"><div class="n">${COLLEGE.companies}</div><div class="l">Companies hiring this month</div></div>
+      <div class="k"><div class="n">${D.students}</div><div class="l">Students on WapHire</div></div>
+      <div class="k"><div class="n">${D.current}%</div><div class="l">Profiles current in 30 days</div></div>
+      <div class="k"><div class="n">${D.roles}</div><div class="l">Live roles open to your students</div></div>
+      <div class="k"><div class="n">${D.companies}</div><div class="l">Companies hiring this month</div></div>
     </div>
 
     <div class="card" id="inst-alumni" style="margin-top:12px">
@@ -312,9 +338,9 @@ function institute(){
         <div><div class="tiny muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">Alumni on WapHire</div>
           <div style="font-size:13px;margin-top:3px">Your graduates, still on the platform and visible to your students as referral contacts</div></div>
         <div style="display:flex;gap:26px;margin-left:auto">
-          <div><div style="font-weight:700;font-size:18px">1,240</div><div class="tiny muted">alumni profiles</div></div>
-          <div><div style="font-weight:700;font-size:18px">186</div><div class="tiny muted">referrals to juniors this season</div></div>
-          <div><div style="font-weight:700;font-size:18px">62</div><div class="tiny muted">alumni at companies hiring now</div></div>
+          <div><div style="font-weight:700;font-size:18px">${day1? "0":"1,240"}</div><div class="tiny muted">alumni profiles</div></div>
+          <div><div style="font-weight:700;font-size:18px">${day1? "0":"186"}</div><div class="tiny muted">referrals to juniors this season</div></div>
+          <div><div style="font-weight:700;font-size:18px">${day1? "0":"62"}</div><div class="tiny muted">alumni at companies hiring now</div></div>
         </div>
       </div>
     </div>
@@ -323,8 +349,8 @@ function institute(){
       <div class="card" id="inst-yoy">
         <div class="card-h"><h3>This season against last</h3><span class="hint">Updated from student profiles</span></div>
         <div class="pad">
-          ${yoy}
-          <div class="tiny muted" style="margin-top:4px">Grey bar: 2025–26 · Green bar: 2026–27</div>
+          ${day1? `<div style="padding:14px 0 6px"><div style="font-weight:600;font-size:13px">No last season to compare against yet</div><div class="tiny muted" style="margin-top:4px;max-width:420px">This is Northfield's first season on WapHire. Offers, companies visited and median package start recording from the first placement, and next year this block becomes the comparison.</div></div>` : yoy}
+          <div class="tiny muted" style="margin-top:4px">${day1? "Grey bar appears once last season exists." : "Grey bar: 2025–26 · Green bar: 2026–27"}</div>
         </div>
       </div>
 
@@ -419,6 +445,17 @@ function company(){
       </div>
     </div>
 
+    ${(vis.package.on&&vis.contact.on&&vis.backlog.on)? "" : `
+    <div class="card" id="co-hidden" style="margin-top:16px">
+      <div class="card-h"><h3>What hiding costs you</h3><span class="hint">The college can still be worked</span></div>
+      <div class="pad">
+        ${!vis.package.on? `<div class="vis"><div><div class="nm">Package history is hidden</div><div class="ds">You cannot compare bands before a visit. You book the visit and the placement office gives the band in the meeting.</div></div><span class="chip warn">Cost</span></div>`:""}
+        ${!vis.contact.on? `<div class="vis"><div><div class="nm">Contact details are hidden</div><div class="ds">You shortlist on visible fields and reach students through the application once they apply. No cold outreach.</div></div><span class="chip warn">Cost</span></div>`:""}
+        ${!vis.backlog.on? `<div class="vis"><div><div class="nm">Academic record is not shared</div><div class="ds">Shortlist on skills and how current the profile is; ask for records at the interview stage.</div></div><span class="chip warn">Cost</span></div>`:""}
+        <div class="tiny muted" style="margin-top:10px">Hiding is the college's call and it is not free: each hidden field moves work to the visit or the interview. You always see that a field is withheld, never a guess at its value.</div>
+      </div>
+    </div>`}
+
     <div class="card" id="co-pipeline" style="margin-top:16px">
       <div class="card-h"><h3>Where these students sit in your pipeline</h3><span class="hint">The stages your team already works in</span></div>
       <div class="pad">
@@ -471,6 +508,15 @@ function studentView(){
             </div>`).join("")}
             <div class="tiny muted" style="margin-top:8px">Nothing is asked again. You confirm a change only when you want to.</div>
             <div style="margin-top:10px;padding:10px 12px;background:var(--accent-soft);border-radius:9px;font-size:12px;line-height:1.45;color:#0F4A42"><b>Less hassle, more shots.</b> The more current your profile, the more roles match you. You share once, and it keeps working.</div>
+          </div>
+        </div>
+
+        <div class="card" id="st-value" style="margin-bottom:14px">
+          <div class="card-h" style="padding:12px 14px"><h3>What staying current gets you</h3><span class="hint">Same profile, less work</span></div>
+          <div class="pad" style="padding:4px 14px 12px">
+            <div class="srcrow"><div class="ico">1</div><div><div class="nm">Roles that actually match you</div><div class="st">Matching reads your profile. Current profile: 12 roles match. Three months stale: 3.</div></div></div>
+            <div class="srcrow"><div class="ico">2</div><div><div class="nm">Seniors from your college who can refer you</div><div class="st">1,240 Northfield graduates are on WapHire. 62 work at companies hiring this month.</div></div></div>
+            <div class="tiny muted" style="margin-top:8px">No second profile, no form to fill again.</div>
           </div>
         </div>
 
@@ -649,6 +695,7 @@ const NAV = [
     {n:"Season against last", d:"Offers, companies visited and median package, this season vs last", tag:"New", v:"institute", t:"inst-yoy"},
     {n:"Visibility toggles", d:"The college switches each field on or off for recruiter views", tag:"New", v:"institute", t:"inst-vis"},
     {n:"Cohort freshness", d:"How current each branch's profiles are", tag:"New", v:"institute", t:"inst-fresh"},
+    {n:"Day 1 state", d:"What a college with 20 students sees, and the one action that grows it", tag:"New", v:"institute", t:"inst-day1"},
     {n:"Alumni on WapHire", d:"Graduates still on the platform as referral contacts", tag:"New", v:"institute", t:"inst-alumni"},
     {n:"Live roles", d:"Existing job pages open to this college's students", tag:"New", v:"institute", t:"inst-roles"}
   ]},
@@ -656,11 +703,13 @@ const NAV = [
     {n:"College filter", d:"The recruiter's own candidate search, filtered by institute", tag:"New", v:"company", t:"co-filters"},
     {n:"College snapshot", d:"Cohort size, skills and only the fields the college allows", tag:"New", v:"company", t:"co-snapshot"},
     {n:"Pipeline by college", d:"Where this college's students sit in the existing stages", tag:"New", v:"company", t:"co-pipeline"},
+    {n:"Cost of hiding", d:"What the recruiter sees and can still do when fields are withheld", tag:"New", v:"company", t:"co-hidden"},
     {n:"Student table", d:"Same profiles, with last-updated shown so freshness is visible", tag:"Changed", v:"company", t:"co-students"}
   ]},
   {g:"Student", items:[
     {n:"One-time permissions", d:"Sources connected once at signup, never asked again", tag:"New", v:"student", t:"st-fresh"},
     {n:"Freshness and one-tap confirm", d:"Changes are detected and confirmed in a tap, no forms", tag:"New", v:"student", t:"st-changes"},
+    {n:"What the student gets", d:"Better matched roles and alumni referrals, stated plainly", tag:"New", v:"student", t:"st-value"},
     {n:"Applications", d:"Existing stages, now shown against a current profile", tag:"Changed", v:"student", t:"st-apps"}
   ]},
   {g:"Ambassador", items:[
