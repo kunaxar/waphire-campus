@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WapHire — campus</title>
+<style>
+:root{
+  --ink:#101418; --body:#3C444C; --muted:#6B747C; --line:#E3E7EA; --bg:#F6F7F8; --card:#FFFFFF;
+  --accent:#12665A; --accent-soft:#E4F0ED; --warm:#B4581F; --warm-soft:#FBEDE4;
+  --ok:#1C7C54; --ok-soft:#E3F2EA; --lock:#9AA3AB;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;}
+a{color:inherit;text-decoration:none;}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+/* top persona switcher */
+.switch{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px 20px;background:#0E1418;color:#fff;}
+.switch .brand{font-weight:700;letter-spacing:-.02em;font-size:15px;}
+.switch .brand span{color:#5FD3BE;}
+.switch .tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;}
+.switch .tabs a{padding:6px 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:#B9C4CC;}
+.switch .tabs a.on{background:#233038;color:#fff;}
+.switch .sample{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#F0C08A;background:rgba(240,192,138,.12);padding:5px 9px;border-radius:6px;}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 60px;}
+/* shared */
+.h1{font-size:24px;font-weight:700;letter-spacing:-.03em;}
+.sub{color:var(--muted);font-size:13.5px;margin-top:4px;}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;}
+.card-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);}
+.card-h h3{font-size:13px;font-weight:700;letter-spacing:.02em;}
+.card-h .hint{font-size:11.5px;color:var(--muted);}
+.pad{padding:16px;}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--bg);color:var(--body);}
+.chip.ok{background:var(--ok-soft);color:var(--ok);}
+.chip.warn{background:var(--warm-soft);color:var(--warm);}
+.chip.acc{background:var(--accent-soft);color:var(--accent);}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:13px;font-weight:600;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+.btn.ghost{background:transparent;}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:7px;}
+.grid{display:grid;gap:16px;align-items:start;}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.kpi .k{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;}
+.kpi .n{font-size:26px;font-weight:700;letter-spacing:-.03em;}
+.kpi .l{font-size:12px;color:var(--muted);margin-top:2px;}
+.bar{height:7px;border-radius:4px;background:#EEF1F3;overflow:hidden;}
+.yb .b{display:flex;align-items:center;gap:8px;}
+.yb .b .track{flex:1;height:8px;border-radius:4px;background:#EEF1F3;overflow:hidden;}
+.yb .b .track i{display:block;height:100%;border-radius:4px;background:#C9D3D8;}
+.yb .b.now .track i{background:var(--accent);}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:4px;}
+.bar.warm i{background:var(--warm);}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:10px 14px;border-bottom:1px solid var(--line);}
+td{padding:11px 14px;border-bottom:1px solid #F0F2F4;font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.who-cell{display:flex;align-items:center;gap:10px;}
+.av{width:28px;height:28px;border-radius:50%;background:#E9EDF0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5A646C;flex:none;}
+.muted{color:var(--muted);}
+.tiny{font-size:11.5px;}
+.row{display:flex;align-items:center;gap:10px;}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+/* toggle */
+.tg{position:relative;width:38px;height:22px;border-radius:20px;background:#D5DBE0;flex:none;transition:.15s;}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;}
+.tg.on{background:var(--accent);}
+.tg.on:after{left:19px;}
+/* student */
+.phone{max-width:420px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px rgba(16,20,24,.06);}
+.phone-h{padding:18px 18px 14px;border-bottom:1px solid var(--line);}
+.phone-b{padding:16px 18px 84px;}
+.tabbar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--line);}
+.tabbar div{padding:11px 0 13px;text-align:center;font-size:11px;font-weight:600;color:var(--muted);}
+.tabbar div.on{color:var(--accent);}
+.srcrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #F0F2F4;}
+.srcrow:last-child{border-bottom:none;}
+.srcrow .ico{width:26px;height:26px;border-radius:7px;background:#F1F4F6;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#5A646C;}
+.srcrow .nm{font-weight:600;font-size:13px;}
+.srcrow .st{font-size:11.5px;color:var(--muted);}
+.change{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff;}
+.change .t{font-size:13px;font-weight:600;line-height:1.35;}
+.change .d{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.change .a{display:flex;gap:8px;margin-top:10px;}
+.pill{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.pill.applied{background:#EEF1F3;color:#4B555D;}
+.pill.short{background:var(--accent-soft);color:var(--accent);}
+.pill.inter{background:var(--warm-soft);color:var(--warm);}
+.approw{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F0F2F4;}
+.approw:last-child{border-bottom:none;}
+/* year bars */
+.yb{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center;margin-bottom:12px;}
+.yb .lb{font-size:12px;color:var(--body);}
+.yb .bars{display:grid;gap:5px;}
+.yb .b{display:flex;align-items:center;gap:8px;}
+.yb .b .v{font-size:11px;color:var(--muted);min-width:52px;}
+.yb .b i{display:block;height:8px;border-radius:4px;background:#C9D3D8;}
+.yb .b.now i{background:var(--accent);}
+/* visibility */
+.vis{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #F0F2F4;}
+.vis:last-child{border-bottom:none;}
+.vis .nm{font-size:13px;font-weight:600;}
+.vis .ds{font-size:11.5px;color:var(--muted);margin-top:2px;}
+/* filters */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+select,input[type=search]{font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chips button{font-size:12px;font-weight:600;padding:6px 11px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--body);}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+.hidden-note{background:#F7F8F9;border:1px dashed var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--muted);}
+.lock{opacity:.45;filter:blur(.4px);}
+.lockbox{display:flex;align-items:center;gap:10px;padding:14px;border:1px dashed var(--line);border-radius:10px;background:#FAFBFC;font-size:12.5px;color:var(--body);}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#101418;color:#fff;font-size:13px;padding:10px 16px;border-radius:9px;opacity:0;transition:.2s;pointer-events:none;z-index:99;}
+.toast.on{opacity:1;}
+@media (max-width:860px){
+  .kpi{grid-template-columns:repeat(2,1fr);}
+  .wrap{padding:18px 14px 50px;}
+  .switch{padding:8px 10px;gap:6px;flex-wrap:nowrap;overflow-x:auto;}
+  .switch .brand{font-size:13.5px;}
+  .switch .sample{font-size:9px;padding:4px 6px;white-space:nowrap;}
+  .switch .tabs{flex-wrap:nowrap;}
+  .switch .tabs a{padding:5px 9px;font-size:11.5px;}
+  .grid.two{grid-template-columns:1fr !important;}
+}
+</style>
+</head>
+<body>
+<nav class="switch">
+  <div class="brand">Wap<span>Hire</span></div>
+  <span class="sample">Sample data</span>
+  <div class="tabs">
+    <a href="#/institute" data-r="institute">Institute</a>
+    <a href="#/company" data-r="company">Company</a>
+    <a href="#/student" data-r="student">Student</a>
+    <a href="#/ambassador" data-r="ambassador">Ambassador</a>
+  </div>
+</nav>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- sample data ---------------- */
+const COLLEGE = { name:"Northfield Institute of Technology", city:"Gwalior", season:"2026–27", students:412, current:78, roles:46, companies:12 };
+const BRANCHES = [
+  {b:"CSE", n:148, cur:84}, {b:"IT", n:96, cur:79}, {b:"ECE", n:84, cur:71}, {b:"ME", n:52, cur:62}, {b:"Civil", n:32, cur:58}
+];
+const STUDENTS = [
+  {n:"Aarav Sharma", i:"AS", b:"IT", y:"2027", s:["React","TypeScript","SQL"], u:"2 days ago", c:true},
+  {n:"Priya Nair", i:"PN", b:"CSE", y:"2027", s:["Python","ML","Pandas"], u:"5 days ago", c:true},
+  {n:"Rohit Verma", i:"RV", b:"CSE", y:"2027", s:["Java","Spring","SQL"], u:"3 weeks ago", c:false},
+  {n:"Ishita Rao", i:"IR", b:"ECE", y:"2027", s:["Embedded C","MATLAB"], u:"6 days ago", c:true},
+  {n:"Kabir Menon", i:"KM", b:"IT", y:"2027", s:["Figma","UX research"], u:"yesterday", c:true},
+  {n:"Sneha Patil", i:"SP", b:"CSE", y:"2027", s:["Go","Kubernetes"], u:"4 days ago", c:true},
+  {n:"Devansh Gupta", i:"DG", b:"ME", y:"2027", s:["SolidWorks","CAD"], u:"2 months ago", c:false},
+  {n:"Ananya Iyer", i:"AI", b:"IT", y:"2027", s:["Product","SQL","Analytics"], u:"1 day ago", c:true}
+];
+const ROLES = [
+  {t:"Product Intern", c:"Paytm", loc:"Noida", k:"Internship"},
+  {t:"Data Analyst", c:"PhonePe", loc:"Bengaluru", k:"Full time"},
+  {t:"Frontend Engineer", c:"Zscaler", loc:"Remote", k:"Full time"},
+  {t:"Product Design Intern", c:"Dentalkart", loc:"Gurugram", k:"Internship"}
+];
+const YOY = [
+  {l:"Offers made", a:268, b:312, f:"+16%"},
+  {l:"Companies visited", a:38, b:46, f:"+21%"},
+  {l:"Median package", a:6.2, b:7.1, f:"+15%", money:true}
+];
+const CHANGES = [
+  {t:"You joined Kettle as a Product Intern in December", d:"Found in your inbox from a signed offer letter", a:"Add to profile", b:"Not now"},
+  {t:"GitHub: 3 new repositories in Python", d:"Looks like data work — add Python and Pandas as skills?", a:"Add 3 skills", b:"Skip"}
+];
+const SOURCES = [
+  {nm:"Resume", ic:"CV", st:"Checked every time you upload a new one", on:true},
+  {nm:"GitHub", ic:"GH", st:"Public repos and language changes", on:true},
+  {nm:"LinkedIn", ic:"in", st:"Headline and role changes only", on:true},
+  {nm:"Offer emails", ic:"@", st:"Reads offer and joining mails, nothing else", on:true}
+];
+const APPS = [
+  {t:"Product Intern", c:"Paytm", p:"short", s:"Shortlisted"},
+  {t:"Data Analyst", c:"PhonePe", p:"inter", s:"Interview"},
+  {t:"Frontend Engineer", c:"Zscaler", p:"applied", s:"Applied"}
+];
+const COMPANIES_SEASON = [
+  {c:"Product companies", n:14, band:"₹8–14 LPA"},
+  {c:"IT services", n:19, band:"₹4–7 LPA"},
+  {c:"Startups, Series A–C", n:9, band:"₹7–12 LPA"},
+  {c:"Core engineering", n:4, band:"₹5–8 LPA"}
+];
+/* visibility defaults, editable on the institute view */
+const DEFAULT_VIS = {
+  cohort:{on:true,  nm:"Cohort size and branch split", ds:"Students on WapHire, by branch"},
+  skills:{on:true,  nm:"Skills summary", ds:"Top skills across the batch"},
+  profiles:{on:true, nm:"Individual student profiles", ds:"Name, branch, skills, last updated"},
+  contact:{on:false, nm:"Student contact details", ds:"Email and phone"},
+  package:{on:false, nm:"Package history", ds:"Year-on-year package movement"},
+  backlog:{on:false, nm:"Backlogs and re-attempts", ds:"Academic record detail"}
+};
+
+/* ---------------- state ---------------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("wh_"+k); return v? JSON.parse(v): d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("wh_"+k, JSON.stringify(v)); }catch(e){} }
+};
+let vis = store.get("vis", JSON.parse(JSON.stringify(DEFAULT_VIS)));
+let student = store.get("student", {changes:2, fresh:"2 days ago", strength:86, sources:SOURCES});
+let amb = store.get("amb", {uploads:3, target:5});
+
+const $ = (s,r=document)=>r.querySelector(s);
+const toast = (m)=>{ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("on"),1900); };
+
+/* ---------------- views ---------------- */
+function institute(){
+  const visRows = Object.entries(vis).map(([k,v])=>`
+    <div class="vis">
+      <div><div class="nm">${v.nm}</div><div class="ds">${v.ds}</div></div>
+      <div class="tg ${v.on?'on':''}" data-vis="${k}"></div>
+    </div>`).join("");
+  const branchRows = BRANCHES.map(b=>`
+    <div class="yb" style="grid-template-columns:64px 1fr 46px">
+      <div class="lb">${b.b}</div>
+      <div class="bars"><div class="b"><div class="bar" style="flex:1"><i style="width:${b.cur}%"></i></div></div></div>
+      <div class="tiny muted" style="text-align:right">${b.cur}%</div>
+    </div>`).join("");
+  const yoy = YOY.map(y=>{
+    const max = Math.max(y.a,y.b);
+    const f = v=> y.money? "₹"+v+"L" : v;
+    return `<div class="yb">
+      <div class="lb">${y.l} <span class="chip ok" style="margin-left:6px">${y.f}</span></div>
+      <div class="bars">
+        <div class="b"><span class="v tiny muted">${f(y.a)}</span><span class="track"><i style="width:${(y.a/max*100).toFixed(0)}%"></i></span></div>
+        <div class="b now"><span class="v tiny muted">${f(y.b)}</span><span class="track"><i style="width:${(y.b/max*100).toFixed(0)}%"></i></span></div>
+      </div>
+    </div>`;
+  }).join("");
+  return `<div class="wrap">
+    <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="h1">${COLLEGE.name}</div>
+        <div class="sub">${COLLEGE.city} · Placement season ${COLLEGE.season} · Institute view</div>
+      </div>
+      <div class="row">
+        <button class="btn sm" onclick="toast('Shareable link copied — companies see only what you allow')">Share with recruiters</button>
+        <button class="btn sm" onclick="toast('Cohort exported as CSV')">Export cohort</button>
+      </div>
+    </div>
+
+    <div class="kpi" style="margin-top:18px">
+      <div class="k"><div class="n">${COLLEGE.students}</div><div class="l">Students on WapHire</div></div>
+      <div class="k"><div class="n">${COLLEGE.current}%</div><div class="l">Profiles current in 30 days</div></div>
+      <div class="k"><div class="n">${COLLEGE.roles}</div><div class="l">Live roles open to your students</div></div>
+      <div class="k"><div class="n">${COLLEGE.companies}</div><div class="l">Companies hiring this month</div></div>
+    </div>
+
+    <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>This season against last</h3><span class="hint">Updated from student profiles</span></div>
+        <div class="pad">
+          ${yoy}
+          <div class="tiny muted" style="margin-top:4px">Grey bar: 2025–26 · Green bar: 2026–27</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>What companies can see</h3><span class="hint">You decide</span></div>
+        <div class="pad">${visRows}
+          <div class="tiny muted" style="margin-top:10px">Anything switched off never reaches a recruiter view, even if the data exists.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two" style="grid-template-columns:1fr 1fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>How current is the cohort</h3><span class="hint">By branch</span></div>
+        <div class="pad">${branchRows}
+          <div class="tiny muted" style="margin-top:6px">Students refresh their own profile when they open WapHire for a role — no forms sent by the college.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Roles your students can apply to now</h3><span class="hint">${ROLES.length} of ${COLLEGE.roles}</span></div>
+        <div class="pad" style="padding-top:6px">
+          ${ROLES.map(r=>`<div class="between" style="padding:9px 0;border-bottom:1px solid #F0F2F4">
+            <div><div style="font-weight:600">${r.t} · ${r.c}</div><div class="tiny muted">${r.loc} · ${r.k}</div></div>
+            <span class="chip acc">Live</span></div>`).join("")}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function company(){
+  const st = JSON.parse(localStorage.getItem("wh_filter") || '{"branch":"All","skill":""}');
+  const skills = ["All","React","Python","SQL","Figma"];
+  const rows = STUDENTS.filter(s => (st.branch==="All" || s.b===st.branch) && (st.skill==="All" || !st.skill || s.s.some(x=>x.toLowerCase().includes(st.skill.toLowerCase()))));
+  const tableRows = rows.map(s=>`
+    <tr>
+      <td><div class="who-cell"><div class="av">${s.i}</div><div><div style="font-weight:600">${s.n}</div><div class="tiny muted">${s.b} · ${s.y}</div></div></div></td>
+      <td>${s.s.map(x=>`<span class="chip" style="margin-right:4px">${x}</span>`).join("")}</td>
+      <td><span class="chip ${s.c?'ok':'warn'}"><span class="dot"></span>${s.u}</span></td>
+      <td style="text-align:right"><button class="btn sm" onclick="toast('${s.n.split(' ')[0]} shortlisted')">Shortlist</button></td>
+    </tr>`).join("");
+  const topSkills = [["React",38],["Python",34],["SQL",29],["Figma",12],["Go",9]];
+  return `<div class="wrap">
+    <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="h1">Campus shortlist</div>
+        <div class="sub">Company view · look at one college properly before you book a visit</div>
+      </div>
+      <div class="row">
+        <button class="btn sm" onclick="toast('Visit request sent to the placement office')">Request a campus visit</button>
+        <button class="btn sm primary" onclick="toast('8 profiles downloaded')">Download shortlist</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="pad filters">
+        <select id="f-college"><option>${COLLEGE.name}</option></select>
+        <div class="chips" id="f-branch">
+          ${["All","CSE","IT","ECE","ME"].map(b=>`<button data-b="${b}" class="${st.branch===b?'on':''}">${b}</button>`).join("")}
+        </div>
+        <input type="search" id="f-skill" placeholder="Skill, e.g. React" value="${st.skill||''}" style="min-width:190px">
+        <span class="tiny muted" style="margin-left:auto">${rows.length} students match</span>
+      </div>
+    </div>
+
+    <div class="grid two" style="grid-template-columns:1.4fr 1fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>${COLLEGE.name}</h3><span class="hint">Snapshot before you visit</span></div>
+        <div class="pad">
+          ${vis.cohort.on? `<div class="kpi" style="grid-template-columns:repeat(3,1fr)">
+            <div class="k"><div class="n">412</div><div class="l">Students</div></div>
+            <div class="k"><div class="n">78%</div><div class="l">Profiles current</div></div>
+            <div class="k"><div class="n">4</div><div class="l">Branches</div></div>
+          </div>` : `<div class="hidden-note">Cohort size and branch split are hidden by the college.</div>`}
+          ${vis.skills.on? `<div style="margin-top:16px">
+            <div class="tiny muted" style="margin-bottom:8px">Top skills across the batch</div>
+            ${topSkills.map(([k,v])=>`<div class="yb" style="grid-template-columns:70px 1fr 40px;margin-bottom:8px">
+              <div class="lb">${k}</div><div class="b"><span class="track"><i style="width:${v*2.2}%"></i></span></div>
+              <div class="tiny muted" style="text-align:right">${v}%</div></div>`).join("")}
+          </div>` : `<div class="hidden-note" style="margin-top:14px">Skills summary is hidden by the college.</div>`}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Also available</h3><span class="hint">Set by the college</span></div>
+        <div class="pad">
+          <div class="vis"><div><div class="nm">Package history</div><div class="ds">${vis.package.on? "₹6.2L → ₹7.1L median, last two seasons":"Hidden by the college"}</div></div><span class="chip ${vis.package.on?'ok':'warn'}">${vis.package.on?'Visible':'Hidden'}</span></div>
+          <div class="vis"><div><div class="nm">Contact details</div><div class="ds">${vis.contact.on? "Email and phone shown":"Hidden until a student applies"}</div></div><span class="chip ${vis.contact.on?'ok':'warn'}">${vis.contact.on?'Visible':'Hidden'}</span></div>
+          <div class="vis"><div><div class="nm">Academic record</div><div class="ds">${vis.backlog.on? "Backlogs shown":"Not shared"}</div></div><span class="chip ${vis.backlog.on?'ok':'warn'}">${vis.backlog.on?'Visible':'Hidden'}</span></div>
+          <div class="tiny muted" style="margin-top:10px">A college can keep a field off for PR or competitive reasons. The recruiter sees that it exists and is withheld, never the value.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>Students</h3><span class="hint">Current means the profile changed in the last 30 days</span></div>
+      ${vis.profiles.on? `<table><thead><tr><th>Student</th><th>Skills</th><th>Profile current</th><th></th></tr></thead><tbody>${tableRows||'<tr><td colspan="4" class="muted" style="padding:18px 14px">No students match these filters.</td></tr>'}</tbody></table>`
+        : `<div class="pad"><div class="hidden-note">Individual student profiles are hidden by the college. You can still request a cohort shortlist from the placement office.</div></div>`}
+    </div>
+  </div>`;
+}
+
+function studentView(){
+  const changes = student.changes;
+  const chRows = CHANGES.slice(0, changes).map((c,i)=>`
+    <div class="change">
+      <div class="t">${c.t}</div>
+      <div class="d">${c.d}</div>
+      <div class="a"><button class="btn sm primary" onclick="confirmChange(${i})">${c.a}</button><button class="btn sm ghost" onclick="dismissChange(${i})">${c.b}</button></div>
+    </div>`).join("");
+  return `<div class="wrap" style="max-width:520px">
+    <div class="phone">
+      <div class="phone-h">
+        <div class="between">
+          <div><div style="font-weight:700;font-size:16px">Aarav Sharma</div><div class="tiny muted">B.Tech · IT · 2027</div></div>
+          <div class="av" style="width:38px;height:38px;font-size:13px">AS</div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <span class="chip ok"><span class="dot"></span>Profile current · ${student.fresh}</span>
+          <span class="chip">${student.strength}% complete</span>
+        </div>
+      </div>
+      <div class="phone-b">
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-h" style="padding:12px 14px"><h3>Kept current for you</h3><span class="hint">Allowed once, at signup</span></div>
+          <div class="pad" style="padding:4px 14px 10px">
+            ${student.sources.map(s=>`<div class="srcrow">
+              <div class="ico">${s.ic||s.nm.slice(0,2).toUpperCase()}</div>
+              <div style="flex:1"><div class="nm">${s.nm}</div><div class="st">${s.st}</div></div>
+              <div class="tg ${s.on?'on':''}"></div>
+            </div>`).join("")}
+            <div class="tiny muted" style="margin-top:8px">Nothing is asked again. You confirm a change only when you want to.</div>
+            <div style="margin-top:10px;padding:10px 12px;background:var(--accent-soft);border-radius:9px;font-size:12px;line-height:1.45;color:#0F4A42"><b>Less hassle, more shots.</b> The more current your profile, the more roles match you. You share once, and it keeps working.</div>
+          </div>
+        </div>
+
+        ${changes>0? `<div style="margin-bottom:6px">
+          <div class="between" style="margin-bottom:8px"><div style="font-weight:700">${changes} change${changes>1?'s':''} found</div><span class="tiny muted">One tap each</span></div>
+          ${chRows}
+        </div>` : `<div class="card" style="margin-bottom:14px"><div class="pad" style="text-align:center">
+            <div style="font-weight:700;margin-bottom:4px">Nothing to confirm</div>
+            <div class="tiny muted">Your profile is current. We will only ask when something real changes.</div>
+          </div></div>`}
+
+        <div class="card">
+          <div class="card-h" style="padding:12px 14px"><h3>Your applications</h3><span class="hint">3 active</span></div>
+          <div class="pad" style="padding:4px 14px 10px">
+            ${APPS.map(a=>`<div class="approw"><div style="flex:1"><div style="font-weight:600">${a.t}</div><div class="tiny muted">${a.c}</div></div><span class="pill ${a.p}">${a.s}</span></div>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="on">Profile</div><div>Jobs</div><div>Applications</div></div>
+    </div>
+    <div class="tiny muted" style="text-align:center;margin-top:12px">Student view · sample data</div>
+  </div>`;
+}
+
+function ambassador(){
+  const up = amb.uploads, target = amb.target;
+  const tiers = [
+    {at:1, t:"Your own college's placement data", d:"Offers, companies and package bands for Northfield", got:true},
+    {at:3, t:"Neighbouring colleges, same branch", d:"How IT batches at 4 nearby colleges did last season", got:up>=3},
+    {at:5, t:"Cross-college packages by branch", d:"Package bands across every college on WapHire", got:up>=5}
+  ];
+  const tierRows = tiers.map(t=>`
+    <div class="vis">
+      <div><div class="nm">${t.t}</div><div class="ds">${t.got? t.d : "Unlocks at "+t.at+" uploaded batch"+(t.at>1?"es":"")}</div></div>
+      <span class="chip ${t.got?'ok':''}">${t.got?'Unlocked':'Locked'}</span>
+    </div>`).join("");
+  const dataRows = COMPANIES_SEASON.map((c,i)=>{
+    const locked = i>1 && up<5;
+    return `<tr class="${locked?'lock':''}">
+      <td style="font-weight:600">${c.c}</td><td>${locked?'•••':c.n}</td><td>${locked?'•••':c.band}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="wrap">
+    <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <div class="h1">Placement rep · ${COLLEGE.name}</div>
+        <div class="sub">Ambassador view · upload batches, unlock what other colleges see</div>
+      </div>
+      <div class="row">
+        <span class="chip acc">${up} of ${target} batches uploaded</span>
+        <button class="btn sm primary" onclick="uploadBatch()">Upload batch (CSV)</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="card-h"><h3>What you unlock</h3><span class="hint">Upload more, see more</span></div>
+      <div class="pad">
+        <div class="bar" style="margin-bottom:14px"><i style="width:${Math.min(100, up/target*100)}%"></i></div>
+        ${tierRows}
+      </div>
+    </div>
+
+    <div class="grid two" style="grid-template-columns:1.3fr 1fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>Companies that visited last season</h3><span class="hint">${up>=5? "All colleges" : "Your college"}</span></div>
+        <table><thead><tr><th>Segment</th><th>Offers</th><th>Package band</th></tr></thead><tbody>${dataRows}</tbody></table>
+        ${up<5? `<div class="pad" style="padding-top:0"><div class="lockbox">Locked rows open at 5 uploaded batches. Two more and the cross-college table is yours.</div></div>`:""}
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Your batches</h3><span class="hint">This season</span></div>
+        <div class="pad">
+          ${["CSE · 148 students","IT · 96 students","ECE · 84 students","ME · 52 students","Civil · 32 students"].slice(0,up).map(b=>`<div class="vis"><div><div class="nm">${b.split(' · ')[0]}</div><div class="ds">${b.split(' · ')[1]} uploaded</div></div><span class="chip ok">Live</span></div>`).join("")}
+          ${up<5? `<div class="vis"><div><div class="nm muted">Next batch</div><div class="ds">Civil · 32 students</div></div><span class="chip warn">Pending</span></div>`:""}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- actions ---------------- */
+function confirmChange(i){
+  student.changes = Math.max(0, student.changes-1);
+  student.fresh = "just now";
+  student.strength = Math.min(100, student.strength + (i===0?6:4));
+  store.set("student", student);
+  toast(i===0? "Role added to your profile" : "3 skills added");
+  render();
+}
+function dismissChange(i){
+  student.changes = Math.max(0, student.changes-1);
+  store.set("student", student);
+  toast("Skipped — we won't ask again for this one");
+  render();
+}
+function uploadBatch(){
+  if(amb.uploads < amb.target){ amb.uploads++; store.set("amb", amb); toast("Batch uploaded · "+amb.uploads+" of "+amb.target); render(); }
+  else toast("All batches uploaded");
+}
+
+/* ---------------- router ---------------- */
+function render(){
+  const r = (location.hash || "#/institute").replace("#/","");
+  document.querySelectorAll(".switch .tabs a").forEach(a=>a.classList.toggle("on", a.dataset.r===r));
+  const app = $("#app");
+  if(r==="company") app.innerHTML = company();
+  else if(r==="student") app.innerHTML = studentView();
+  else if(r==="ambassador") app.innerHTML = ambassador();
+  else app.innerHTML = institute();
+
+  // institute toggles
+  document.querySelectorAll("[data-vis]").forEach(t=>t.addEventListener("click",()=>{
+    const k = t.dataset.vis; vis[k].on = !vis[k].on; store.set("vis", vis);
+    toast(vis[k].on? vis[k].nm+" is visible to companies" : vis[k].nm+" hidden from companies");
+    render();
+  }));
+  // company filters
+  const fb = $("#f-branch");
+  if(fb) fb.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{
+    const cur = JSON.parse(localStorage.getItem("wh_filter")||'{"branch":"All","skill":""}');
+    cur.branch = b.dataset.b; localStorage.setItem("wh_filter", JSON.stringify(cur)); render();
+  }));
+  const fs = $("#f-skill");
+  if(fs) fs.addEventListener("change",()=>{
+    const cur = JSON.parse(localStorage.getItem("wh_filter")||'{"branch":"All","skill":""}');
+    cur.skill = fs.value; localStorage.setItem("wh_filter", JSON.stringify(cur)); render();
+  });
+}
+window.addEventListener("hashchange", render);
+window.addEventListener("DOMContentLoaded", render);
+</script>
+</body>
+</html>
