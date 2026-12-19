@@ -150,6 +150,7 @@ select,input[type=search]{font:inherit;font-size:13px;padding:8px 10px;border:1p
   .switch .sample{font-size:9px;padding:4px 6px;white-space:nowrap;}
   .switch .tabs{flex-wrap:nowrap;}
   .switch .tabs a{padding:5px 9px;font-size:11.5px;}
+  .rail-tab{top:auto;bottom:14px;right:12px;transform:none;writing-mode:horizontal-tb;border:1px solid var(--line);border-radius:9px;padding:8px 11px;box-shadow:0 3px 12px rgba(16,20,24,.12);}
   .grid.two{grid-template-columns:1fr !important;}
 }
 </style>
@@ -180,6 +181,9 @@ select,input[type=search]{font:inherit;font-size:13px;padding:8px 10px;border:1p
 <script>
 /* ---------------- sample data ---------------- */
 const COLLEGE = { name:"Northfield Institute of Technology", city:"Gwalior", season:"2026–27", students:412, current:78, roles:46, companies:12 };
+const BRANCHES_DAY1 = [
+  {b:"CSE", n:8, cur:44}, {b:"IT", n:5, cur:40}, {b:"ECE", n:4, cur:25}, {b:"ME", n:2, cur:0}, {b:"Civil", n:1, cur:0}
+];
 const BRANCHES = [
   {b:"CSE", n:148, cur:84}, {b:"IT", n:96, cur:79}, {b:"ECE", n:84, cur:71}, {b:"ME", n:52, cur:62}, {b:"Civil", n:32, cur:58}
 ];
@@ -258,7 +262,7 @@ function institute(){
       <div><div class="nm">${v.nm}</div><div class="ds">${v.ds}</div></div>
       <div class="tg ${v.on?'on':''}" data-vis="${k}" role="switch" aria-checked="${v.on}" tabindex="0" aria-label="${v.nm}"></div>
     </div>`).join("");
-  const branchRows = BRANCHES.map(b=>`
+  const branchRows = (day1? BRANCHES_DAY1 : BRANCHES).map(b=>`
     <div class="yb" style="grid-template-columns:64px 1fr 46px">
       <div class="lb">${b.b}</div>
       <div class="bars"><div class="b"><div class="bar" style="flex:1"><i style="width:${b.cur}%"></i></div></div></div>
@@ -595,6 +599,38 @@ function ambassador(){
       <div class="k"><div class="n">${amb.shares}</div><div class="l">Shares into placement groups</div></div>
     </div>
 
+    <div class="card" id="amb-reward" style="margin-top:16px">
+      <div class="card-h"><h3>What you earn</h3><span class="hint">Proposed scheme · sample numbers, not live terms</span></div>
+      <div class="pad">
+        <div class="grid" style="grid-template-columns:1.1fr 1fr;gap:22px">
+          <div>
+            <div class="tiny muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">Points, by output</div>
+            <table style="margin-top:4px"><tbody>
+              <tr><td style="padding-left:0">Student profile brought current</td><td style="text-align:right;font-weight:600">2</td></tr>
+              <tr><td style="padding-left:0">Batch uploaded and verified</td><td style="text-align:right;font-weight:600">150</td></tr>
+              <tr><td style="padding-left:0">Company added with package intel</td><td style="text-align:right;font-weight:600">40</td></tr>
+              <tr><td style="padding-left:0">Referral that ends in an application</td><td style="text-align:right;font-weight:600">10</td></tr>
+              <tr><td style="padding-left:0">Student hired through your link</td><td style="text-align:right;font-weight:600">250</td></tr>
+            </tbody></table>
+            <div class="tiny muted" style="margin-top:8px">Weighted by what each output is worth to WapHire, not by how long it takes you.</div>
+          </div>
+          <div>
+            <div class="between"><div class="tiny muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">This month</div><div style="font-weight:700">1,140 pts · Silver</div></div>
+            <div class="bar" style="margin:8px 0 4px"><i style="width:63%"></i></div>
+            <div class="tiny muted">Gold at 1,800 · 660 to go</div>
+            <div style="margin-top:12px">
+              <div class="vis"><div><div class="nm">Starter · 0</div><div class="ds">Certificate from WapHire</div></div><span class="chip ok">Reached</span></div>
+              <div class="vis"><div><div class="nm">Bronze · 400</div><div class="ds">2 mock interviews · 200 credits</div></div><span class="chip ok">Reached</span></div>
+              <div class="vis"><div><div class="nm">Silver · 900</div><div class="ds">4 mock interviews · 500 credits · ₹2,000 stipend</div></div><span class="chip ok">You are here</span></div>
+              <div class="vis"><div><div class="nm">Gold · 1,800</div><div class="ds">6 mock interviews · 1,000 credits · ₹5,000 stipend · LinkedIn recommendation</div></div><span class="chip warn">660 to go</span></div>
+            </div>
+            <div class="lockbox" style="margin-top:12px">Next step: upload Civil (150) + 51 profiles brought current (102) + 4 students hired (1,000) takes you past Gold.</div>
+          </div>
+        </div>
+        <div class="tiny muted" style="margin-top:12px">Mock interviews run with alumni, seniors and WapHire's own network. Points reset monthly; the stipend is paid on the tier you finish the month in.</div>
+      </div>
+    </div>
+
     <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
       <div class="card" id="amb-college">
         <div class="card-h"><h3>Your college on WapHire</h3><span class="hint">What the page shows today</span></div>
@@ -632,7 +668,7 @@ function ambassador(){
         <div class="pad">
           <div class="bar" style="margin-bottom:14px"><i style="width:${Math.min(100, up/target*100)}%"></i></div>
           ${tierRows}
-          ${nextUnlock? `<div class="lockbox" style="margin-top:12px">${nextUnlock.at-up} more batch${(nextUnlock.at-up)>1?'es':''} and “${nextUnlock.t}” opens for you.</div>`:""}
+          ${nextUnlock? `<div class="lockbox" style="margin-top:12px">${nextUnlock.at-up} more batch${(nextUnlock.at-up)>1?'es':''} and “${nextUnlock.t}” opens for you. Uploading is also what earns your points.</div>`:""}
         </div>
       </div>
 
@@ -716,6 +752,7 @@ const NAV = [
     {n:"Referral attribution", d:"Credit lands in the existing signup source field, now with College / University", tag:"Changed", v:"ambassador", t:"amb-referral"},
     {n:"Ambassador standing", d:"Name on the college page, what they added, page link to share", tag:"New", v:"ambassador", t:"amb-standing"},
     {n:"Upload gate", d:"Batches uploaded unlock cross-college data in tiers", tag:"New", v:"ambassador", t:"amb-unlock"},
+    {n:"Incentive model", d:"Points per output, monthly tiers, mock interviews, credits, stipend", tag:"New", v:"ambassador", t:"amb-reward"},
     {n:"What the college still needs", d:"Missing batches, stale profiles, companies with no package band", tag:"New", v:"ambassador", t:"amb-college"},
     {n:"Cross-college view", d:"Other colleges' bands, locked until the upload gate opens", tag:"New", v:"ambassador", t:"amb-cross"}
   ]},
