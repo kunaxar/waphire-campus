@@ -590,6 +590,11 @@ div[hidden] { display: block !important; }
 .cmp-kpis.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:1000px){.cmp-kpis.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .cmp-pad{padding:0 24px 40px}
+
+/* small alignment fixes on the public-page hero */
+.wh-hero{align-items:center}
+.cmp-admin{margin:6px 0 2px}
+.wh-hero{grid-template-columns:minmax(0,1fr) auto}
 </style>
 <style>
 body{margin:0;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;color:#0A0A0A}
@@ -773,8 +778,8 @@ a{color:inherit}
 <main id="v-institute" class="view" hidden>
   <div class="wh-wrap">
     <section class="wh-hero">
-      <div class="wh-ph"><span class="wh-avatar" style="width:100%;height:100%;border-radius:18px;font-size:30px">N</span></div>
       <div class="wh-id">
+        <div style="width:56px;height:56px;border-radius:14px;background:#EEF2FF;color:#1F4FD8;display:flex;align-items:center;justify-content:center;font:800 24px 'Plus Jakarta Sans',sans-serif;margin:0 0 10px">N</div>
         <h1 class="wh-name-with-badge"><span class="wh-name-with-badge-text">Northfield Institute of Technology</span>
           <span class="wh-verified-badge" title="Verified by WapHire" role="img" style="width:24px;height:24px">
             <svg viewBox="0 0 40 40" width="24" height="24" aria-hidden="true"><path fill="#3897F0" d="M19.998 3.094 14.638 0l-2.972 5.15H5.432v6.354L0 14.64 3.094 20 0 25.359l5.432 3.137v5.905h5.975L14.638 40l5.36-3.094L25.358 40l3.137-5.6h6.037v-6.354L40 25.359 36.905 20 40 14.641l-5.468-3.137V5.15h-6.037L25.358 0l-5.36 3.094Z"></path><path fill="#fff" d="M16.001 23.269 11.14 18.41l1.414-1.414 3.447 3.447 7.448-7.448 1.414 1.414-8.862 8.86Z"></path></svg>
@@ -827,7 +832,7 @@ a{color:inherit}
       <aside class="wh-aside">
         <section class="cmp-card">
           <h3>What recruiters can see</h3>
-          <div style="margin:6px 0 2px"><span class="cmp-admin">COLLEGE ADMIN</span></div>
+          <div style="display:flex;margin:6px 0 2px"><span class="cmp-admin">COLLEGE ADMIN</span></div>
           <p class="sub">You decide what is public. Hidden fields show as hidden, never as a guess.</p>
           <div id="visToggles"></div>
           <div class="cmp-preview" id="visPreview" style="margin-top:14px"></div>
@@ -966,7 +971,7 @@ a{color:inherit}
         <p class="sub">A CSV with name, branch, batch, email. Rows land in the college page and count towards this season.</p>
         <label class="cmp-upload" for="csvInput">
           <b>Choose a CSV</b> or drop it here<br>
-          <span id="upState">No file chosen</span>
+          <span id="upState">No file yet · CSV with name, branch, batch, email</span>
           <input type="file" id="csvInput" accept=".csv,text/csv">
         </label>
         <p class="cmp-note">Sample file: <a href="#" id="csvSample">download the template</a></p>
