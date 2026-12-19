@@ -122,6 +122,7 @@ select,input[type=search]{font:inherit;font-size:13px;padding:8px 10px;border:1p
 .pagecard .hero{padding:0 20px 16px;display:flex;gap:14px;align-items:flex-start;margin-top:-26px;flex-wrap:wrap;}
 .pagecard .logo{width:56px;height:56px;border-radius:13px;background:#fff;border:1px solid var(--line);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:-.02em;}
 .pill.offer{background:var(--ok-soft);color:var(--ok);}
+.pill.sel{background:var(--ok-soft);color:var(--ok);}
 /* reviewer rail - outside the product UI */
 .rail-tab{position:fixed;right:0;top:42%;transform:translateY(-50%);z-index:80;writing-mode:vertical-rl;background:#FFFFFF;border:1px solid var(--line);border-right:none;border-radius:9px 0 0 9px;padding:13px 7px;font-size:11px;font-weight:700;letter-spacing:.07em;color:#3C444C;box-shadow:-2px 2px 10px rgba(16,20,24,.07);}
 .rail-tab:hover{color:var(--ink);}
@@ -220,9 +221,9 @@ const SOURCES = [
 ];
 const APPS = [
   {t:"Product Intern", c:"Paytm", p:"inter", s:"Interview"},
-  {t:"Data Analyst", c:"PhonePe", p:"short", s:"In review"},
+  {t:"Data Analyst", c:"PhonePe", p:"short", s:"Under Review"},
   {t:"Frontend Engineer", c:"Zscaler", p:"applied", s:"Applied"},
-  {t:"Product Design Intern", c:"Dentalkart", p:"offer", s:"Offer"}
+  {t:"Product Design Intern", c:"Dentalkart", p:"offer", s:"Selected"}
 ];
 const COMPANIES_SEASON = [
   {c:"Product companies", n:14, band:"₹8–14 LPA"},
@@ -461,13 +462,14 @@ function company(){
     </div>`}
 
     <div class="card" id="co-pipeline" style="margin-top:16px">
-      <div class="card-h"><h3>Where these students sit in your pipeline</h3><span class="hint">The stages your team already works in</span></div>
+      <div class="card-h"><h3>Where these students sit in your pipeline</h3><span class="hint">The stages WapHire already shows candidates</span></div>
       <div class="pad">
-        <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px">
+        <div class="grid" style="grid-template-columns:repeat(5,1fr);gap:12px">
           <div class="k"><div class="n">38</div><div class="l">Applied</div></div>
-          <div class="k"><div class="n">21</div><div class="l">In review</div></div>
-          <div class="k"><div class="n">9</div><div class="l">Interview</div></div>
-          <div class="k"><div class="n">4</div><div class="l">Offer</div></div>
+          <div class="k"><div class="n">21</div><div class="l">Under Review</div></div>
+          <div class="k"><div class="n">12</div><div class="l">Shortlisted</div></div>
+          <div class="k"><div class="n">6</div><div class="l">Interview</div></div>
+          <div class="k"><div class="n">3</div><div class="l">Selected</div></div>
         </div>
         <div class="tiny muted" style="margin-top:10px">Nothing new to learn. Every application from this college moves through the pipeline you already run.</div>
       </div>
@@ -533,7 +535,7 @@ function studentView(){
           </div></div>`}
 
         <div class="card" id="st-apps">
-          <div class="card-h" style="padding:12px 14px"><h3>Your applications</h3><span class="hint">Applied → In review → Interview → Offer</span></div>
+          <div class="card-h" style="padding:12px 14px"><h3>Your applications</h3><span class="hint">Applied → Under Review → Shortlisted → Interview → Selected</span></div>
           <div class="pad" style="padding:4px 14px 10px">
             ${APPS.map(a=>`<div class="approw"><div style="flex:1"><div style="font-weight:600">${a.t}</div><div class="tiny muted">${a.c}</div></div><span class="pill ${a.p}">${a.s}</span></div>`).join("")}
           </div>
