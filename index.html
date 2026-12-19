@@ -122,6 +122,26 @@ select,input[type=search]{font:inherit;font-size:13px;padding:8px 10px;border:1p
 .pagecard .hero{padding:0 20px 16px;display:flex;gap:14px;align-items:flex-start;margin-top:-26px;flex-wrap:wrap;}
 .pagecard .logo{width:56px;height:56px;border-radius:13px;background:#fff;border:1px solid var(--line);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:-.02em;}
 .pill.offer{background:var(--ok-soft);color:var(--ok);}
+/* reviewer rail - outside the product UI */
+.rail-tab{position:fixed;right:0;top:42%;transform:translateY(-50%);z-index:80;writing-mode:vertical-rl;background:#FFFFFF;border:1px solid var(--line);border-right:none;border-radius:9px 0 0 9px;padding:13px 7px;font-size:11px;font-weight:700;letter-spacing:.07em;color:#3C444C;box-shadow:-2px 2px 10px rgba(16,20,24,.07);}
+.rail-tab:hover{color:var(--ink);}
+.rail{position:fixed;right:0;top:0;height:100%;width:334px;max-width:92vw;background:#FBFBFC;border-left:1px solid var(--line);z-index:90;transform:translateX(102%);transition:transform .18s ease;display:flex;flex-direction:column;box-shadow:-10px 0 26px rgba(16,20,24,.07);}
+.rail.on{transform:none;}
+.rail-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:15px 16px;border-bottom:1px solid var(--line);background:#fff;}
+.rail-t{font-size:13px;font-weight:700;letter-spacing:-.01em;}
+.rail-s{font-size:11.5px;color:var(--muted);margin-top:2px;}
+.rail-x{font-size:17px;line-height:1;color:var(--muted);padding:2px 6px;border-radius:6px;}
+.rail-x:hover{background:#F1F3F5;color:var(--ink);}
+.rail-b{overflow:auto;padding:2px 0 36px;}
+.rail-g{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:14px 16px 5px;}
+.rail-i{display:block;width:100%;text-align:left;padding:9px 16px;border-top:1px solid #F0F2F4;background:none;}
+.rail-i:hover{background:#F2F4F6;}
+.rail-i .rn{font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:space-between;}
+.rail-i .rd{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4;}
+.rtag{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:#EDEFF2;color:#4B555D;flex:none;}
+.rtag.new{background:#E4F0ED;color:#12665A;}
+.rtag.chg{background:#FBEDE4;color:#B4581F;}
+.flash{outline:2px solid #12665A;outline-offset:3px;border-radius:14px;}
 @media (max-width:860px){
   .kpi{grid-template-columns:repeat(2,1fr);}
   .wrap{padding:18px 14px 50px;}
@@ -147,6 +167,15 @@ select,input[type=search]{font:inherit;font-size:13px;padding:8px 10px;border:1p
 </nav>
 <main id="app"></main>
 <div class="toast" id="toast"></div>
+
+<button class="rail-tab" id="railTab" aria-expanded="false" aria-controls="rail">What's new</button>
+<aside class="rail" id="rail" aria-hidden="true" aria-label="Reviewer panel: what this adds to WapHire">
+  <div class="rail-h">
+    <div><div class="rail-t">Reviewer panel</div><div class="rail-s">What this adds on top of WapHire today</div></div>
+    <button class="rail-x" id="railClose" aria-label="Close panel">&times;</button>
+  </div>
+  <div class="rail-b" id="railBody"></div>
+</aside>
 
 <script>
 /* ---------------- sample data ---------------- */
@@ -255,7 +284,7 @@ function institute(){
       </div>
     </div>
 
-    <div class="pagecard" style="margin-top:18px">
+    <div class="pagecard" id="inst-page" style="margin-top:18px">
       <div class="cover"></div>
       <div class="hero">
         <div class="logo">NIT</div>
@@ -269,9 +298,6 @@ function institute(){
         </div>
         <div style="padding-top:34px"><button class="btn sm" onclick="toast('Page link copied — waphire.com/i/northfield-it')">waphire.com/i/northfield-it</button></div>
       </div>
-      <div class="pad" style="padding-top:0">
-        <div class="builton" style="margin-top:0"><b>Built on</b><span class="tag">Company page layout</span><span class="tag">Student profiles</span><span class="tag">Live roles</span><span class="tag">Application stages</span></div>
-      </div>
     </div>
 
     <div class="kpi" style="margin-top:18px">
@@ -281,7 +307,7 @@ function institute(){
       <div class="k"><div class="n">${COLLEGE.companies}</div><div class="l">Companies hiring this month</div></div>
     </div>
 
-    <div class="card" style="margin-top:12px">
+    <div class="card" id="inst-alumni" style="margin-top:12px">
       <div class="pad" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
         <div><div class="tiny muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">Alumni on WapHire</div>
           <div style="font-size:13px;margin-top:3px">Your graduates, still on the platform and visible to your students as referral contacts</div></div>
@@ -294,7 +320,7 @@ function institute(){
     </div>
 
     <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
-      <div class="card">
+      <div class="card" id="inst-yoy">
         <div class="card-h"><h3>This season against last</h3><span class="hint">Updated from student profiles</span></div>
         <div class="pad">
           ${yoy}
@@ -302,7 +328,7 @@ function institute(){
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="inst-vis">
         <div class="card-h"><h3>What companies can see</h3><span class="hint">You decide</span></div>
         <div class="pad">${visRows}
           <div class="tiny muted" style="margin-top:10px">Anything switched off never reaches a recruiter view, even if the data exists.</div>
@@ -311,13 +337,13 @@ function institute(){
     </div>
 
     <div class="grid two" style="grid-template-columns:1fr 1fr;margin-top:16px">
-      <div class="card">
+      <div class="card" id="inst-fresh">
         <div class="card-h"><h3>How current is the cohort</h3><span class="hint">By branch</span></div>
         <div class="pad">${branchRows}
           <div class="tiny muted" style="margin-top:6px">Students refresh their own profile when they open WapHire for a role — no forms sent by the college.</div>
         </div>
       </div>
-      <div class="card">
+      <div class="card" id="inst-roles">
         <div class="card-h"><h3>Roles your students can apply to now</h3><span class="hint">${ROLES.length} of ${COLLEGE.roles}</span></div>
         <div class="pad" style="padding-top:6px">
           ${ROLES.map(r=>`<div class="between" style="padding:9px 0;border-bottom:1px solid #F0F2F4">
@@ -353,9 +379,7 @@ function company(){
       </div>
     </div>
 
-    <div class="builton" style="margin-top:14px"><b>Built on</b><span class="tag">Same candidate profiles you already see</span><span class="tag">Same job pages</span><span class="tag">Same pipeline stages</span></div>
-
-    <div class="card" style="margin-top:12px">
+    <div class="card" id="co-filters" style="margin-top:12px">
       <div class="pad filters">
         <select id="f-college"><option>${COLLEGE.name}</option></select>
         <div class="chips" id="f-branch">
@@ -367,7 +391,7 @@ function company(){
     </div>
 
     <div class="grid two" style="grid-template-columns:1.4fr 1fr;margin-top:16px">
-      <div class="card">
+      <div class="card" id="co-snapshot">
         <div class="card-h"><h3>${COLLEGE.name}</h3><span class="hint">Snapshot before you visit</span></div>
         <div class="pad">
           ${vis.cohort.on? `<div class="kpi" style="grid-template-columns:repeat(3,1fr)">
@@ -395,7 +419,7 @@ function company(){
       </div>
     </div>
 
-    <div class="card" style="margin-top:16px">
+    <div class="card" id="co-pipeline" style="margin-top:16px">
       <div class="card-h"><h3>Where these students sit in your pipeline</h3><span class="hint">The stages your team already works in</span></div>
       <div class="pad">
         <div class="grid" style="grid-template-columns:repeat(4,1fr);gap:12px">
@@ -408,7 +432,7 @@ function company(){
       </div>
     </div>
 
-    <div class="card" style="margin-top:16px">
+    <div class="card" id="co-students" style="margin-top:16px">
       <div class="card-h"><h3>Students</h3><span class="hint">Current means the profile changed in the last 30 days</span></div>
       ${vis.profiles.on? `<table><thead><tr><th>Student</th><th>Skills</th><th>Profile current</th><th></th></tr></thead><tbody>${tableRows||'<tr><td colspan="4" class="muted" style="padding:18px 14px">No students match these filters.</td></tr>'}</tbody></table>`
         : `<div class="pad"><div class="hidden-note">Individual student profiles are hidden by the college. You can still request a cohort shortlist from the placement office.</div></div>`}
@@ -425,7 +449,6 @@ function studentView(){
       <div class="a"><button class="btn sm primary" onclick="confirmChange(${i})">${c.a}</button><button class="btn sm ghost" onclick="dismissChange(${i})">${c.b}</button></div>
     </div>`).join("");
   return `<div class="wrap" style="max-width:520px">
-    <div class="builton" style="justify-content:center;margin-bottom:10px"><b>Built on</b><span class="tag">Your WapHire profile</span><span class="tag">Same application stages</span></div>
     <div class="phone">
       <div class="phone-h">
         <div class="between">
@@ -438,7 +461,7 @@ function studentView(){
         </div>
       </div>
       <div class="phone-b">
-        <div class="card" style="margin-bottom:14px">
+        <div class="card" id="st-fresh" style="margin-bottom:14px">
           <div class="card-h" style="padding:12px 14px"><h3>Kept current for you</h3><span class="hint">Allowed once, at signup</span></div>
           <div class="pad" style="padding:4px 14px 10px">
             ${student.sources.map(s=>`<div class="srcrow">
@@ -451,7 +474,7 @@ function studentView(){
           </div>
         </div>
 
-        ${changes>0? `<div style="margin-bottom:6px">
+        ${changes>0? `<div id="st-changes" style="margin-bottom:6px">
           <div class="between" style="margin-bottom:8px"><div style="font-weight:700">${changes} change${changes>1?'s':''} found</div><span class="tiny muted">One tap each</span></div>
           ${chRows}
         </div>` : `<div class="card" style="margin-bottom:14px"><div class="pad" style="text-align:center">
@@ -459,7 +482,7 @@ function studentView(){
             <div class="tiny muted">Your profile is current. We will only ask when something real changes.</div>
           </div></div>`}
 
-        <div class="card">
+        <div class="card" id="st-apps">
           <div class="card-h" style="padding:12px 14px"><h3>Your applications</h3><span class="hint">Applied → In review → Interview → Offer</span></div>
           <div class="pad" style="padding:4px 14px 10px">
             ${APPS.map(a=>`<div class="approw"><div style="flex:1"><div style="font-weight:600">${a.t}</div><div class="tiny muted">${a.c}</div></div><span class="pill ${a.p}">${a.s}</span></div>`).join("")}
@@ -506,7 +529,7 @@ function ambassador(){
       </div>
     </div>
 
-    <div class="card" style="margin-top:16px">
+    <div class="card" id="amb-referral" style="margin-top:16px">
       <div class="pad between" style="flex-wrap:wrap;gap:14px">
         <div style="max-width:640px">
           <div class="tiny muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">Your referral link</div>
@@ -517,12 +540,9 @@ function ambassador(){
           <button class="btn sm" onclick="toast('Referral link copied')">Copy</button>
         </div>
       </div>
-      <div class="pad" style="padding-top:0">
-        <div class="builton" style="margin-top:0"><b>Built on</b><span class="tag">Existing student profiles</span><span class="tag">Signup attribution</span><span class="tag">Community sharing</span></div>
-      </div>
     </div>
 
-    <div class="kpi" style="margin-top:16px">
+    <div class="kpi" id="amb-kpis" style="margin-top:16px">
       <div class="k"><div class="n">${amb.students}</div><div class="l">Students you have brought in</div></div>
       <div class="k"><div class="n">${up}</div><div class="l">Batches uploaded this season</div></div>
       <div class="k"><div class="n">${amb.intel}</div><div class="l">Company intel entries added</div></div>
@@ -530,7 +550,7 @@ function ambassador(){
     </div>
 
     <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
-      <div class="card">
+      <div class="card" id="amb-college">
         <div class="card-h"><h3>Your college on WapHire</h3><span class="hint">What the page shows today</span></div>
         <div class="pad">
           <div class="kpi" style="grid-template-columns:repeat(3,1fr)">
@@ -547,7 +567,7 @@ function ambassador(){
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="amb-standing">
         <div class="card-h"><h3>Your standing</h3><span class="hint">On the college page</span></div>
         <div class="pad">
           <div class="vis"><div><div class="nm">Show me as the placement rep</div><div class="ds">${amb.name? "Your name sits on the college page":"You stay unnamed on the page"}</div></div>
@@ -561,7 +581,7 @@ function ambassador(){
     </div>
 
     <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
-      <div class="card">
+      <div class="card" id="amb-unlock">
         <div class="card-h"><h3>What you unlock</h3><span class="hint">${nextUnlock? "Next: "+nextUnlock.t : "Everything unlocked"}</span></div>
         <div class="pad">
           <div class="bar" style="margin-bottom:14px"><i style="width:${Math.min(100, up/target*100)}%"></i></div>
@@ -570,7 +590,7 @@ function ambassador(){
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="amb-batches">
         <div class="card-h"><h3>Your batches</h3><span class="hint">This season</span></div>
         <div class="pad">
           ${batches.slice(0,up).map(b=>`<div class="vis"><div><div class="nm">${b.split(' · ')[0]}</div><div class="ds">${b.split(' · ')[1]} uploaded</div></div><span class="chip ok">Live</span></div>`).join("")}
@@ -579,7 +599,7 @@ function ambassador(){
       </div>
     </div>
 
-    <div class="card" style="margin-top:16px">
+    <div class="card" id="amb-cross" style="margin-top:16px">
       <div class="card-h"><h3>Companies that visited last season</h3><span class="hint">${up>=5? "Across all colleges" : "Your college only"}</span></div>
       <table><thead><tr><th>Segment</th><th>Offers</th><th>Package band</th></tr></thead><tbody>${dataRows}</tbody></table>
       ${up<5? `<div class="pad" style="padding-top:0"><div class="lockbox">Two rows stay locked until 5 batches are in. That is the trade: you upload, you see the cross-college picture.</div></div>`:""}
@@ -621,6 +641,71 @@ function toggleName(){
   toast(amb.name? "Your name now shows on the college page" : "You are unnamed on the college page"); render();
 }
 
+/* ---------------- reviewer rail ---------------- */
+const NAV = [
+  {g:"Institute", items:[
+    {n:"Institute page", d:"A college page on the company-page template: identity, about, own address, verified mark", tag:"New", v:"institute", t:"inst-page"},
+    {n:"Cohort numbers", d:"Students on WapHire, profiles current in 30 days, live roles, companies hiring", tag:"New", v:"institute", t:"inst-page"},
+    {n:"Season against last", d:"Offers, companies visited and median package, this season vs last", tag:"New", v:"institute", t:"inst-yoy"},
+    {n:"Visibility toggles", d:"The college switches each field on or off for recruiter views", tag:"New", v:"institute", t:"inst-vis"},
+    {n:"Cohort freshness", d:"How current each branch's profiles are", tag:"New", v:"institute", t:"inst-fresh"},
+    {n:"Alumni on WapHire", d:"Graduates still on the platform as referral contacts", tag:"New", v:"institute", t:"inst-alumni"},
+    {n:"Live roles", d:"Existing job pages open to this college's students", tag:"New", v:"institute", t:"inst-roles"}
+  ]},
+  {g:"Company", items:[
+    {n:"College filter", d:"The recruiter's own candidate search, filtered by institute", tag:"New", v:"company", t:"co-filters"},
+    {n:"College snapshot", d:"Cohort size, skills and only the fields the college allows", tag:"New", v:"company", t:"co-snapshot"},
+    {n:"Pipeline by college", d:"Where this college's students sit in the existing stages", tag:"New", v:"company", t:"co-pipeline"},
+    {n:"Student table", d:"Same profiles, with last-updated shown so freshness is visible", tag:"Changed", v:"company", t:"co-students"}
+  ]},
+  {g:"Student", items:[
+    {n:"One-time permissions", d:"Sources connected once at signup, never asked again", tag:"New", v:"student", t:"st-fresh"},
+    {n:"Freshness and one-tap confirm", d:"Changes are detected and confirmed in a tap, no forms", tag:"New", v:"student", t:"st-changes"},
+    {n:"Applications", d:"Existing stages, now shown against a current profile", tag:"Changed", v:"student", t:"st-apps"}
+  ]},
+  {g:"Ambassador", items:[
+    {n:"Referral attribution", d:"Credit lands in the existing signup source field, now with College / University", tag:"Changed", v:"ambassador", t:"amb-referral"},
+    {n:"Ambassador standing", d:"Name on the college page, what they added, page link to share", tag:"New", v:"ambassador", t:"amb-standing"},
+    {n:"Upload gate", d:"Batches uploaded unlock cross-college data in tiers", tag:"New", v:"ambassador", t:"amb-unlock"},
+    {n:"What the college still needs", d:"Missing batches, stale profiles, companies with no package band", tag:"New", v:"ambassador", t:"amb-college"},
+    {n:"Cross-college view", d:"Other colleges' bands, locked until the upload gate opens", tag:"New", v:"ambassador", t:"amb-cross"}
+  ]},
+  {g:"Across all views", items:[
+    {n:"Profile freshness", d:"Current profiles shown on institute, company and student screens", tag:"New", v:"institute", t:"inst-fresh"},
+    {n:"One-time permissions", d:"Connected once at signup, shown on the student screen", tag:"New", v:"student", t:"st-fresh"},
+    {n:"Visibility toggles", d:"College-controlled fields, respected in the company view", tag:"New", v:"institute", t:"inst-vis"},
+    {n:"Ambassador upload gate", d:"The trade of data for data, shown honestly", tag:"New", v:"ambassador", t:"amb-unlock"},
+    {n:"Referral attribution", d:"Into the existing signup source field", tag:"Changed", v:"ambassador", t:"amb-referral"}
+  ]}
+];
+function buildRail(){
+  const body = document.getElementById("railBody");
+  if(!body) return;
+  body.innerHTML = NAV.map(g=>`<div class="rail-g">${g.g}</div>` + g.items.map(i=>`
+    <button class="rail-i" data-v="${i.v}" data-t="${i.t}">
+      <div class="rn"><span>${i.n}</span><span class="rtag ${i.tag==='New'?'new':'chg'}">${i.tag}</span></div>
+      <div class="rd">${i.d}</div>
+    </button>`).join("")).join("");
+  body.querySelectorAll(".rail-i").forEach(b=>b.addEventListener("click",()=>jump(b.dataset.v,b.dataset.t)));
+}
+function jump(v,t){
+  if((location.hash||"").replace("#/","")!==v){ location.hash = "#/"+v; }
+  render();
+  setTimeout(()=>{
+    const el = document.getElementById(t);
+    if(!el) return;
+    el.scrollIntoView({behavior:"smooth",block:"center"});
+    el.classList.add("flash");
+    setTimeout(()=>el.classList.remove("flash"),1700);
+  },90);
+}
+function toggleRail(open){
+  const rail=document.getElementById("rail"), tab=document.getElementById("railTab");
+  const on = open===undefined? !rail.classList.contains("on") : open;
+  rail.classList.toggle("on",on); tab.setAttribute("aria-expanded",String(on));
+  rail.setAttribute("aria-hidden",String(!on)); tab.style.opacity = on? "0":"1";
+}
+
 /* ---------------- router ---------------- */
 function render(){
   const r = (location.hash || "#/institute").replace("#/","");
@@ -649,6 +734,9 @@ function render(){
     cur.skill = fs.value; localStorage.setItem("wh_filter", JSON.stringify(cur)); render();
   });
 }
+buildRail();
+document.getElementById("railTab").addEventListener("click",()=>toggleRail());
+document.getElementById("railClose").addEventListener("click",()=>toggleRail(false));
 window.addEventListener("hashchange", render);
 window.addEventListener("DOMContentLoaded", render);
 </script>
