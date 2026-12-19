@@ -204,7 +204,7 @@ const store = {
 };
 let vis = store.get("vis", JSON.parse(JSON.stringify(DEFAULT_VIS)));
 let student = store.get("student", {changes:2, fresh:"2 days ago", strength:86, sources:SOURCES});
-let amb = store.get("amb", {uploads:3, target:5});
+let amb = store.get("amb", {uploads:3, target:5, intel:4, shares:5, students:276, name:true});
 
 const $ = (s,r=document)=>r.querySelector(s);
 const toast = (m)=>{ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(window._tt); window._tt=setTimeout(()=>t.classList.remove("on"),1900); };
@@ -214,7 +214,7 @@ function institute(){
   const visRows = Object.entries(vis).map(([k,v])=>`
     <div class="vis">
       <div><div class="nm">${v.nm}</div><div class="ds">${v.ds}</div></div>
-      <div class="tg ${v.on?'on':''}" data-vis="${k}"></div>
+      <div class="tg ${v.on?'on':''}" data-vis="${k}" role="switch" aria-checked="${v.on}" tabindex="0" aria-label="${v.nm}"></div>
     </div>`).join("");
   const branchRows = BRANCHES.map(b=>`
     <div class="yb" style="grid-template-columns:64px 1fr 46px">
@@ -250,6 +250,18 @@ function institute(){
       <div class="k"><div class="n">${COLLEGE.current}%</div><div class="l">Profiles current in 30 days</div></div>
       <div class="k"><div class="n">${COLLEGE.roles}</div><div class="l">Live roles open to your students</div></div>
       <div class="k"><div class="n">${COLLEGE.companies}</div><div class="l">Companies hiring this month</div></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="pad" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap">
+        <div><div class="tiny muted" style="letter-spacing:.06em;text-transform:uppercase;font-weight:600">Alumni on WapHire</div>
+          <div style="font-size:13px;margin-top:3px">Your graduates, still on the platform and visible to your students as referral contacts</div></div>
+        <div style="display:flex;gap:26px;margin-left:auto">
+          <div><div style="font-weight:700;font-size:18px">1,240</div><div class="tiny muted">alumni profiles</div></div>
+          <div><div style="font-weight:700;font-size:18px">186</div><div class="tiny muted">referrals to juniors this season</div></div>
+          <div><div style="font-weight:700;font-size:18px">62</div><div class="tiny muted">alumni at companies hiring now</div></div>
+        </div>
+      </div>
     </div>
 
     <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
@@ -387,7 +399,7 @@ function studentView(){
             ${student.sources.map(s=>`<div class="srcrow">
               <div class="ico">${s.ic||s.nm.slice(0,2).toUpperCase()}</div>
               <div style="flex:1"><div class="nm">${s.nm}</div><div class="st">${s.st}</div></div>
-              <div class="tg ${s.on?'on':''}"></div>
+              <div class="tg ${s.on?'on':''}" role="switch" aria-checked="${s.on}" tabindex="0" aria-label="${s.nm}"></div>
             </div>`).join("")}
             <div class="tiny muted" style="margin-top:8px">Nothing is asked again. You confirm a change only when you want to.</div>
             <div style="margin-top:10px;padding:10px 12px;background:var(--accent-soft);border-radius:9px;font-size:12px;line-height:1.45;color:#0F4A42"><b>Less hassle, more shots.</b> The more current your profile, the more roles match you. You share once, and it keeps working.</div>
@@ -419,8 +431,9 @@ function ambassador(){
   const up = amb.uploads, target = amb.target;
   const tiers = [
     {at:1, t:"Your own college's placement data", d:"Offers, companies and package bands for Northfield", got:true},
-    {at:3, t:"Neighbouring colleges, same branch", d:"How IT batches at 4 nearby colleges did last season", got:up>=3},
-    {at:5, t:"Cross-college packages by branch", d:"Package bands across every college on WapHire", got:up>=5}
+    {at:3, t:"Neighbouring colleges, same branch", d:"How IT and CSE batches at 4 nearby colleges did last season", got:up>=3},
+    {at:5, t:"Cross-college package bands by branch", d:"Every college on WapHire, by branch and year", got:up>=5},
+    {at:6, t:"Company hiring calendar across colleges", d:"Who is visiting which campus, and when", got:up>=6}
   ];
   const tierRows = tiers.map(t=>`
     <div class="vis">
@@ -433,39 +446,82 @@ function ambassador(){
       <td style="font-weight:600">${c.c}</td><td>${locked?'•••':c.n}</td><td>${locked?'•••':c.band}</td>
     </tr>`;
   }).join("");
+  const batches = ["CSE · 148 students","IT · 96 students","ECE · 84 students","ME · 52 students","Civil · 32 students"];
+  const nextUnlock = tiers.find(t=>!t.got);
   return `<div class="wrap">
     <div class="between" style="align-items:flex-start;flex-wrap:wrap;gap:12px">
       <div>
         <div class="h1">Placement rep · ${COLLEGE.name}</div>
-        <div class="sub">Ambassador view · upload batches, unlock what other colleges see</div>
+        <div class="sub">Ambassador view · you bring the batches, WapHire gives you the picture across colleges</div>
       </div>
       <div class="row">
-        <span class="chip acc">${up} of ${target} batches uploaded</span>
-        <button class="btn sm primary" onclick="uploadBatch()">Upload batch (CSV)</button>
+        <span class="chip acc">Verified rep</span>
+        <span class="chip">${up} of ${target} batches uploaded</span>
+        <button class="btn sm primary" onclick="uploadBatch()">Upload next batch</button>
       </div>
     </div>
 
-    <div class="card" style="margin-top:18px">
-      <div class="card-h"><h3>What you unlock</h3><span class="hint">Upload more, see more</span></div>
-      <div class="pad">
-        <div class="bar" style="margin-bottom:14px"><i style="width:${Math.min(100, up/target*100)}%"></i></div>
-        ${tierRows}
-      </div>
+    <div class="kpi" style="margin-top:16px">
+      <div class="k"><div class="n">${amb.students}</div><div class="l">Students you have brought in</div></div>
+      <div class="k"><div class="n">${up}</div><div class="l">Batches uploaded this season</div></div>
+      <div class="k"><div class="n">${amb.intel}</div><div class="l">Company intel entries added</div></div>
+      <div class="k"><div class="n">${amb.shares}</div><div class="l">Shares into placement groups</div></div>
     </div>
 
-    <div class="grid two" style="grid-template-columns:1.3fr 1fr;margin-top:16px">
+    <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
       <div class="card">
-        <div class="card-h"><h3>Companies that visited last season</h3><span class="hint">${up>=5? "All colleges" : "Your college"}</span></div>
-        <table><thead><tr><th>Segment</th><th>Offers</th><th>Package band</th></tr></thead><tbody>${dataRows}</tbody></table>
-        ${up<5? `<div class="pad" style="padding-top:0"><div class="lockbox">Locked rows open at 5 uploaded batches. Two more and the cross-college table is yours.</div></div>`:""}
+        <div class="card-h"><h3>Your college on WapHire</h3><span class="hint">What the page shows today</span></div>
+        <div class="pad">
+          <div class="kpi" style="grid-template-columns:repeat(3,1fr)">
+            <div class="k"><div class="n">412</div><div class="l">Students on the page</div></div>
+            <div class="k"><div class="n">78%</div><div class="l">Profiles current</div></div>
+            <div class="k"><div class="n">12</div><div class="l">Companies hiring</div></div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="tiny muted" style="margin-bottom:6px">What is still missing</div>
+            <div class="vis"><div><div class="nm">136 profiles not refreshed in 30 days</div><div class="ds">Mostly ME and Civil — a nudge from you moves these fastest</div></div><button class="btn sm" onclick="toast('Nudge sent to 136 students')">Nudge</button></div>
+            <div class="vis"><div><div class="nm">1 batch not uploaded</div><div class="ds">Civil · 32 students</div></div><button class="btn sm" onclick="uploadBatch()">Upload</button></div>
+            <div class="vis"><div><div class="nm">3 companies with no package band</div><div class="ds">Visited last season, terms never recorded</div></div><button class="btn sm" onclick="addIntel()">Add intel</button></div>
+          </div>
+        </div>
       </div>
+
+      <div class="card">
+        <div class="card-h"><h3>Your standing</h3><span class="hint">On the college page</span></div>
+        <div class="pad">
+          <div class="vis"><div><div class="nm">Show me as the placement rep</div><div class="ds">${amb.name? "Your name sits on the college page":"You stay unnamed on the page"}</div></div>
+            <div class="tg ${amb.name?'on':''}" role="switch" aria-checked="${amb.name}" tabindex="0" onclick="toggleName()"></div></div>
+          <div class="vis"><div><div class="nm">What you have added</div><div class="ds">${batches.slice(0,up).map(b=>b.split(' · ')[0]).join(', ')} · ${amb.intel} company entries</div></div><span class="chip ok">Live</span></div>
+          <div class="vis"><div><div class="nm">College page link</div><div class="ds">Share it with recruiters yourself</div></div><button class="btn sm" onclick="toast('Link copied')">Copy link</button></div>
+          <div style="margin-top:12px;padding:11px 12px;background:var(--accent-soft);border-radius:9px;font-size:12px;line-height:1.45;color:#0F4A42"><b>Share this week's roles.</b> One tap copies the three freshest roles for your placement group. Every join from it is credited to you.</div>
+          <button class="btn sm primary" style="margin-top:10px;width:100%" onclick="shareRoles()">Copy for WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two" style="grid-template-columns:1.35fr 1fr;margin-top:16px">
+      <div class="card">
+        <div class="card-h"><h3>What you unlock</h3><span class="hint">${nextUnlock? "Next: "+nextUnlock.t : "Everything unlocked"}</span></div>
+        <div class="pad">
+          <div class="bar" style="margin-bottom:14px"><i style="width:${Math.min(100, up/target*100)}%"></i></div>
+          ${tierRows}
+          ${nextUnlock? `<div class="lockbox" style="margin-top:12px">${nextUnlock.at-up} more batch${(nextUnlock.at-up)>1?'es':''} and “${nextUnlock.t}” opens for you.</div>`:""}
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-h"><h3>Your batches</h3><span class="hint">This season</span></div>
         <div class="pad">
-          ${["CSE · 148 students","IT · 96 students","ECE · 84 students","ME · 52 students","Civil · 32 students"].slice(0,up).map(b=>`<div class="vis"><div><div class="nm">${b.split(' · ')[0]}</div><div class="ds">${b.split(' · ')[1]} uploaded</div></div><span class="chip ok">Live</span></div>`).join("")}
-          ${up<5? `<div class="vis"><div><div class="nm muted">Next batch</div><div class="ds">Civil · 32 students</div></div><span class="chip warn">Pending</span></div>`:""}
+          ${batches.slice(0,up).map(b=>`<div class="vis"><div><div class="nm">${b.split(' · ')[0]}</div><div class="ds">${b.split(' · ')[1]} uploaded</div></div><span class="chip ok">Live</span></div>`).join("")}
+          ${up<5? `<div class="vis"><div><div class="nm muted">Next batch</div><div class="ds">${batches[up].split(' · ')[0]} · ${batches[up].split(' · ')[1]}</div></div><span class="chip warn">Pending</span></div>`:""}
         </div>
       </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div class="card-h"><h3>Companies that visited last season</h3><span class="hint">${up>=5? "Across all colleges" : "Your college only"}</span></div>
+      <table><thead><tr><th>Segment</th><th>Offers</th><th>Package band</th></tr></thead><tbody>${dataRows}</tbody></table>
+      ${up<5? `<div class="pad" style="padding-top:0"><div class="lockbox">Two rows stay locked until 5 batches are in. That is the trade: you upload, you see the cross-college picture.</div></div>`:""}
     </div>
   </div>`;
 }
@@ -486,8 +542,22 @@ function dismissChange(i){
   render();
 }
 function uploadBatch(){
-  if(amb.uploads < amb.target){ amb.uploads++; store.set("amb", amb); toast("Batch uploaded · "+amb.uploads+" of "+amb.target); render(); }
-  else toast("All batches uploaded");
+  if(amb.uploads < amb.target){
+    const add = amb.uploads===4?32:52;
+    amb.uploads++; amb.students += add; store.set("amb", amb);
+    toast("Batch uploaded · "+amb.uploads+" of "+amb.target+" · "+add+" students added");
+    render();
+  } else toast("All batches uploaded for this season");
+}
+function addIntel(){
+  amb.intel++; store.set("amb", amb); toast("Company intel added · "+amb.intel+" entries"); render();
+}
+function shareRoles(){
+  amb.shares++; store.set("amb", amb); toast("Three roles copied for your placement group"); render();
+}
+function toggleName(){
+  amb.name = !amb.name; store.set("amb", amb);
+  toast(amb.name? "Your name now shows on the college page" : "You are unnamed on the college page"); render();
 }
 
 /* ---------------- router ---------------- */
