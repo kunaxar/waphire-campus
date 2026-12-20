@@ -599,6 +599,27 @@ div[hidden] { display: block !important; }
 /* sample-data markers: quiet, on the row itself */
 .cmp-sample{display:inline-flex;align-items:center;gap:4px;background:#F4F4F5;border:1px solid #E4E4E7;color:#71717A;border-radius:5px;padding:1px 6px;font:700 9.5px 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .cmp-sample.onring{margin-top:4px}
+
+/* reviewer rail: demo control, fixed to the edge, outside the product chrome */
+.rail-tab{position:fixed;right:0;top:46%;transform:translateY(-50%);z-index:60;background:#0A0A0A;color:#fff;border:0;border-radius:12px 0 0 12px;padding:14px 9px;font:700 11.5px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;writing-mode:vertical-rl;cursor:pointer;box-shadow:-2px 4px 16px rgba(16,24,40,.18)}
+.rail-tab:hover{background:#1F1F23}
+.rail-tab.on{background:#246AFE}
+.rail{position:fixed;top:0;right:0;height:100vh;width:360px;max-width:92vw;background:#fff;border-left:1px solid #ECECEE;box-shadow:-18px 0 48px rgba(16,24,40,.14);z-index:70;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .22s ease;visibility:hidden}
+.rail.on{transform:translateX(0);visibility:visible}
+.rail-h{display:flex;align-items:flex-start;gap:10px;padding:18px 16px 14px;border-bottom:1px solid #ECECEE}
+.rail-h b{display:block;font:700 15px 'Plus Jakarta Sans',sans-serif;color:#0A0A0A}
+.rail-h span{display:block;font-size:11.5px;color:#71717A;margin-top:3px;line-height:1.45}
+.rail-x{margin-left:auto;background:#F4F4F5;border:1px solid #E8E8EB;color:#3F3F46;width:26px;height:26px;border-radius:8px;cursor:pointer;font-size:15px;line-height:1;flex:0 0 auto}
+.rail-body{overflow-y:auto;padding:6px 0 24px}
+.rail-g{padding:14px 16px 4px}
+.rail-g h4{margin:0 0 2px;font:700 10.5px 'Plus Jakarta Sans',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8A8A93}
+.rail-i{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;font-family:inherit}
+.rail-i:hover{background:#F7FAFF}
+.rail-i .t{display:flex;align-items:center;gap:6px;font:600 13px 'Plus Jakarta Sans',sans-serif;color:#0A0A0A}
+.rail-i .t em{font-style:normal;font:700 9px 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;color:#1F4FD8;background:#EEF2FF;border-radius:4px;padding:1px 5px}
+.rail-i .d{display:block;font-size:11.5px;color:#71717A;margin-top:2px;line-height:1.45}
+.rail-f{padding:12px 16px;border-top:1px solid #ECECEE;font-size:11px;color:#A1A1AA}
+@media(max-width:700px){.rail{width:100vw}}
 </style>
 <style>
 body{margin:0;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;color:#0A0A0A}
@@ -1010,6 +1031,15 @@ a{color:inherit}
     </div>
   </div>
 </main>
+<button type="button" class="rail-tab" id="railTab" aria-expanded="false" aria-controls="rail">What's new</button>
+<aside class="rail" id="rail" aria-hidden="true" aria-label="What the campus layer adds">
+  <div class="rail-h">
+    <div><b>What's new</b><span>What the campus layer adds to WapHire. A demo control, not part of the product.</span></div>
+    <button type="button" class="rail-x" id="railX" aria-label="Close">×</button>
+  </div>
+  <div class="rail-body" id="railBody"></div>
+  <div class="rail-f">Every jump lands on the real control inside the product pages.</div>
+</aside>
 <div class="cmp-toast" id="toast"></div>
 <script>/* Campus layer on top of WapHire's own pages. Vanilla JS, state in localStorage. */
 const ROLES = [
@@ -1496,6 +1526,80 @@ function wire(){
 document.addEventListener('DOMContentLoaded',()=>{
   INST_OVERVIEW_HTML=document.getElementById('instBody').innerHTML;
   wire(); route();
+});
+
+/* ---------------- reviewer rail: demo control ---------------- */
+const RAIL = [
+  {g:'Student · Opportunities', items:[
+    {t:'Your college, in the list', d:'Seniors from your college who can refer you, beside the roles you already match.', target:'.opp-rail .cmp-card', view:'opportunities'},
+    {t:'A referral row on every role', d:'Who can refer you at that company, and the ask, on the card itself.', target:'#oppList .cmp-refer', view:'opportunities'},
+    {t:'Sample markers', d:'Match rings and alumni rows say sample, so nothing reads as a live referral.', target:'.opp-ringbox .cmp-sample', view:'opportunities'},
+    {t:'Filters that filter', d:'Job type, location and company narrow the list; counts follow.', target:'#fType', view:'opportunities'}
+  ]},
+  {g:'Student · Profile', items:[
+    {t:'Is this still true?', d:'One tap confirms the profile for the season, and the college number moves with it.', target:'#freshCard', view:'profile', sub:{k:'ptab', v:'apps'}},
+    {t:'Application Status', d:'The product six stages, with counts, and a move to the next stage that sticks.', target:'#appFilters', view:'profile', sub:{k:'ptab', v:'apps'}},
+    {t:'Profile tabs with content', d:'About, Resume, Skills, Experience and Education each render their own panel.', target:'#profNav', view:'profile', sub:{k:'ptab', v:'about'}}
+  ]},
+  {g:'Institute', items:[
+    {t:'Cohort numbers from current profiles', d:'Students on WapHire, profiles current, branches reporting, all from live profile state.', target:'#instRing', view:'institute', sub:{k:'irail', v:'overview'}},
+    {t:'What recruiters can see', d:'Three switches that change what the company view shows as hidden, and what it costs them.', target:'#visToggles', view:'institute', sub:{k:'irail', v:'overview'}},
+    {t:'Confirm a batch', d:'Marks a branch current for the season and moves the cohort ring.', target:'#instBody table', view:'institute', sub:{k:'irail', v:'batches'}},
+    {t:'Students and nudges', d:'Every student with freshness and stage, and a nudge that records itself.', target:'#instBody table', view:'institute', sub:{k:'irail', v:'students'}}
+  ]},
+  {g:'Company', items:[
+    {t:'College filter', d:'Switch college and the snapshot, matched count and pipeline follow.', target:'#coCollege', view:'company'},
+    {t:'Branch and skill filters', d:'They filter the real table underneath, and the shown count follows.', target:'#coBranchChips', view:'company'},
+    {t:'Stage counts from the same rows', d:'The pipeline is computed from the table, so the totals always agree.', target:'#coPipeline', view:'company'},
+    {t:'What hiding costs you', d:'Driven by the institute switches, not written by hand.', target:'#coCosts', view:'company'}
+  ]},
+  {g:'Ambassador', items:[
+    {t:'Batch upload', d:'A real CSV: rows land, matching students go current, the numbers move.', target:'#ambUpload', view:'ambassador', sub:{k:'atab', v:'overview'}},
+    {t:'The cohort he actually sees', d:'Every student, freshness, stage, and a nudge that records itself.', target:'#ambTabBody', view:'ambassador', sub:{k:'atab', v:'batches'}},
+    {t:'Cross-college', d:'How the other colleges stand, aggregates only.', target:'#ambTabBody', view:'ambassador', sub:{k:'atab', v:'cross'}},
+    {t:'Referral link', d:'Copies a real link from the profile shell.', target:'#refLink', view:'ambassador', sub:{k:'atab', v:'overview'}}
+  ]}
+];
+function renderRail(){
+  const body=document.getElementById('railBody'); if(!body) return;
+  body.innerHTML = RAIL.map((g,gi)=>'<div class="rail-g"><h4>'+esc(g.g)+'</h4>'
+    + g.items.map((it,ii)=>'<button type="button" class="rail-i" data-rg="'+gi+'" data-ri="'+ii+'">'
+      + '<span class="t">'+esc(it.t)+' <em>NEW</em></span><span class="d">'+esc(it.d)+'</span></button>').join('')
+    + '</div>').join('');
+}
+function railJump(gi,ri){
+  const it=RAIL[gi].items[ri];
+  const applySub=()=>{
+    if(!it.sub) return;
+    if(it.sub.k==='ptab'){ S.ptab=it.sub.v; renderProfile(); }
+    if(it.sub.k==='irail'){ S.irail=it.sub.v; if(S.irail==='overview') document.getElementById('instBody').innerHTML=INST_OVERVIEW_HTML; renderInstitute(); }
+    if(it.sub.k==='atab'){ S.atab=it.sub.v; renderAmbassador(); }
+  };
+  const go=()=>{
+    applySub();
+    setTimeout(()=>{
+      const el=document.querySelector(it.target);
+      if(!el){ toast('That control is not on this screen.'); return; }
+      el.scrollIntoView({behavior:'smooth',block:'center'});
+      el.classList.add('cmp-flash');
+      setTimeout(()=>el.classList.remove('cmp-flash'),1800);
+      closeRail();
+    },140);
+  };
+  if(location.hash!=='#/'+it.view){ location.hash='#/'+it.view; setTimeout(go,160); } else { go(); }
+}
+function openRail(){ const r=document.getElementById('rail'); r.classList.add('on'); r.setAttribute('aria-hidden','false'); document.getElementById('railTab').classList.add('on'); document.getElementById('railTab').setAttribute('aria-expanded','true'); }
+function closeRail(){ const r=document.getElementById('rail'); r.classList.remove('on'); r.setAttribute('aria-hidden','true'); document.getElementById('railTab').classList.remove('on'); document.getElementById('railTab').setAttribute('aria-expanded','false'); }
+document.addEventListener('DOMContentLoaded',()=>{
+  renderRail();
+  document.getElementById('railTab').addEventListener('click',()=>{
+    const open=document.getElementById('rail').classList.contains('on'); open?closeRail():openRail();
+  });
+  document.getElementById('railX').addEventListener('click',closeRail);
+  document.getElementById('railBody').addEventListener('click',e=>{
+    const b=e.target.closest('.rail-i'); if(!b) return; railJump(+b.dataset.rg,+b.dataset.ri);
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeRail(); });
 });
 </script>
 </body>
