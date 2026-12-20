@@ -595,6 +595,10 @@ div[hidden] { display: block !important; }
 .wh-hero{align-items:center}
 .cmp-admin{margin:6px 0 2px}
 .wh-hero{grid-template-columns:minmax(0,1fr) auto}
+
+/* sample-data markers: quiet, on the row itself */
+.cmp-sample{display:inline-flex;align-items:center;gap:4px;background:#F4F4F5;border:1px solid #E4E4E7;color:#71717A;border-radius:5px;padding:1px 6px;font:700 9.5px 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cmp-sample.onring{margin-top:4px}
 </style>
 <style>
 body{margin:0;background:#fff;font-family:'Plus Jakarta Sans',sans-serif;color:#0A0A0A}
@@ -605,7 +609,7 @@ a{color:inherit}
 <body>
 <div class="cmp-strip">
   <span class="tag">PREVIEW</span>
-  <span>Sample data. Built on WapHire's own pages.</span>
+  <span>Prototype. The alumni, matches and referral actions below are sample data, not live WapHire records.</span>
   <span class="hint">View as:</span>
   <div class="who" id="personaBar">
     <button data-persona="student" class="on">Student</button>
@@ -697,7 +701,7 @@ a{color:inherit}
     </div>
     <div class="opp-rail">
       <section class="cmp-card" >
-        <h3>Your college</h3>
+        <h3 style="display:flex;align-items:center;gap:8px">Your college <span class="cmp-sample">Sample alumni</span></h3>
         <p class="sub">Northfield Institute of Technology · Pune</p>
         <div class="cmp-row"><span>Seniors who can refer you</span><b id="seniorCount">6</b></div>
         <div class="cmp-row"><span>Profiles current this batch</span><b>78%</b></div>
@@ -812,7 +816,7 @@ a{color:inherit}
       </nav>
       <div class="wh-content" id="instBody">
         <section class="cmp-card">
-          <h3>This cohort, right now</h3>
+          <h3 style="display:flex;align-items:center;gap:8px">This cohort, right now <span class="cmp-sample">Sample</span></h3>
           <p class="sub">Counted from profiles your students keep current. Not from a spreadsheet you fill once a year.</p>
           <div class="cmp-kpis">
             <div class="cmp-kpi"><b>412</b><span>Students on WapHire</span></div>
@@ -870,7 +874,7 @@ a{color:inherit}
       <div class="cmp-grid2">
         <div>
           <section class="cmp-card">
-            <h3>Snapshot before you visit</h3>
+            <h3 style="display:flex;align-items:center;gap:8px">Snapshot before you visit <span class="cmp-sample">Sample</span></h3>
             <p class="sub">Recruiter view of a college page. Nothing here needs a call to the placement office.</p>
             <div class="cmp-kpis">
               <div class="cmp-kpi"><b id="coStudents">412</b><span>Students</span></div>
@@ -958,6 +962,7 @@ a{color:inherit}
         <p class="cmp-note">Students who join through it are counted to you and to the college.</p>
       </section>
 
+      <div style="display:flex;align-items:center;gap:8px;margin:0 0 10px"><span class="cmp-sample">Sample cohort</span><span style="font-size:12px;color:#71717A">14 students, not the real Northfield roll</span></div>
       <div class="cmp-kpis" id="ambKpis"></div>
 
       <section class="cmp-card" style="margin-top:16px" id="ambGaps">
@@ -1122,7 +1127,7 @@ function renderStudentOpps(){
 
   document.querySelectorAll('#oppTabs .opp-pill').forEach(b=>{ const on=b.dataset.tab===S.tab; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
 
-  document.getElementById('seniorChips').innerHTML = SENIORS.map(s=>'<button type="button" data-senior="'+esc(s.n)+'">'+esc(s.n.split(' ')[0])+' · '+esc(s.co)+'</button>').join('');
+  document.getElementById('seniorChips').innerHTML = SENIORS.map(s=>'<button type="button" data-senior="'+esc(s.n)+'" title="Sample alumni">'+esc(s.n.split(' ')[0])+' · '+esc(s.co)+'</button>').join('');
 
   const wrap = document.getElementById('oppList');
   if(!list.length){
@@ -1133,9 +1138,9 @@ function renderStudentOpps(){
     const senior = SENIORS.find(s=>s.co===r.company);
     const refer = S.referrals.find(x=>x.role===r.title);
     const referHtml = refer
-      ? '<div class="cmp-refer"><span class="av">'+esc(refer.senior.split(' ').map(x=>x[0]).join(''))+'</span><span>Request sent to <b>'+esc(refer.senior)+'</b> · <span class="cmp-chip">'+esc(refer.status)+'</span></span><span class="sp"><a class="opp-outline" href="#/activity">See in Activity</a></span></div>'
+      ? '<div class="cmp-refer"><span class="av">'+esc(refer.senior.split(' ').map(x=>x[0]).join(''))+'</span><span class="cmp-sample">Sample alumni</span><span>Request sent to <b>'+esc(refer.senior)+'</b> · <span class="cmp-chip">'+esc(refer.status)+'</span></span><span class="sp"><a class="opp-outline" href="#/activity">See in Activity</a></span></div>'
       : senior
-        ? '<div class="cmp-refer"><span class="av">'+esc(senior.n.split(' ').map(x=>x[0]).join(''))+'</span><span><b>'+esc(senior.n)+'</b> · '+esc(senior.y)+' · '+esc(senior.role)+' here</span><span class="sp"><button type="button" class="cmp-btn ghost" data-refer="'+esc(r.title)+'" data-senior="'+esc(senior.n)+'">Ask for a referral</button></span></div>'
+        ? '<div class="cmp-refer"><span class="av">'+esc(senior.n.split(' ').map(x=>x[0]).join(''))+'</span><span class="cmp-sample">Sample alumni</span><span><b>'+esc(senior.n)+'</b> · '+esc(senior.y)+' · '+esc(senior.role)+' here</span><span class="sp"><button type="button" class="cmp-btn ghost" data-refer="'+esc(r.title)+'" data-senior="'+esc(senior.n)+'">Ask for a referral</button></span></div>'
         : '<div class="cmp-refer"><span class="av">–</span><span>No senior from Northfield at this company yet.</span></div>';
     return '<article class="opp-card'+(r.tag?' opp-card-top':'')+'" style="--accent: '+r.accent+'">'
       +'<div class="opp-logo"><span class="opp-logo-letter">'+esc(r.company[0])+'</span></div>'
@@ -1149,7 +1154,7 @@ function renderStudentOpps(){
       +referHtml
       +'</div>'
       +'<div class="opp-actions">'
-      +'<div class="opp-ringbox"><div class="opp-ring">'+ring(r.pct,r.accent)+'</div><span class="opp-ring-label" style="color:'+r.accent+'">'+esc(r.label)+'</span></div>'
+      +'<div class="opp-ringbox"><div class="opp-ring">'+ring(r.pct,r.accent)+'</div><span class="opp-ring-label" style="color:'+r.accent+'">'+esc(r.label)+'</span><span class="cmp-sample onring">Sample</span></div>'
       +'<a class="opp-view" href="#/opportunities">View role <i aria-hidden="true">→</i></a>'
       +'<div class="opp-secondary">'
       +(S.notInterested.includes(r.title)
@@ -1301,7 +1306,7 @@ function renderCompany(){
   let rows = STUDENTS.slice();
   if(S.coBranch!=='All') rows=rows.filter(s=>s.br===S.coBranch);
   if(S.coSkill) rows=rows.filter(s=>s.skills.join(' ').toLowerCase().includes(S.coSkill.toLowerCase()));
-  document.getElementById('coTable').innerHTML = '<thead><tr><th>Student</th><th>Branch</th><th>Batch</th><th>Skills</th><th>Match</th><th>Profile</th><th>Stage</th></tr></thead><tbody>'
+  document.getElementById('coTable').innerHTML = '<thead><tr><th>Student <span class="cmp-sample">Sample</span></th><th>Branch</th><th>Batch</th><th>Skills</th><th>Match <span class="cmp-sample">Sample</span></th><th>Profile</th><th>Stage</th></tr></thead><tbody>'
     + (rows.length? rows.map(s=>'<tr><td class="nm">'+esc(s.n)+'</td><td>'+s.br+'</td><td class="muted">'+s.y+'</td><td class="muted">'+s.skills.join(', ')+'</td>'
       +'<td><span style="display:inline-flex;align-items:center;gap:8px"><span style="width:44px;height:6px;border-radius:99px;background:#E4E9F7;display:inline-block"><span style="display:block;height:6px;border-radius:99px;background:#246AFE;width:'+s.pct+'%"></span></span>'+s.pct+'%</span></td>'
       +'<td>'+(s.cur?'<span class="cmp-fresh">Current</span>':'<span class="cmp-stale">Stale</span>')+'</td>'
